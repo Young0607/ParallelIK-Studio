@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ParallelIK Studio · 并联机构设计映射计算平台</title>
+  <script>
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get('channel') === 'beta') {
+          document.title = 'ParallelIK Studio · 并联机构设计映射计算平台（内测版）';
+          window.addEventListener('DOMContentLoaded', function () {
+            var line = document.querySelector('.brand-line');
+            if (line && !document.getElementById('brand-beta-badge')) {
+              var b = document.createElement('span');
+              b.id = 'brand-beta-badge';
+              b.textContent = '内测版 BETA';
+              b.style.cssText = 'display:inline-flex;align-items:center;padding:2px 8px;margin-left:8px;border:1px solid #f5b942;border-radius:10px;color:#f5b942;font-size:11px;font-weight:700;letter-spacing:.5px;';
+              line.appendChild(b);
+            }
+          });
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('parik-ui-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- 图标雪碧图（全部内联，离线可用） -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2.2 20.4 7v10L12 21.8 3.6 17V7L12 2.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><path d="M12 4.4v5.5M12 14.1v5.5M5.9 8.1l4.7 2.8M13.4 12.9l4.7 2.8M18.1 8.1l-4.7 2.8M10.6 12.9l-4.7 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.8 20 7.3v9.4L12 21.2 4 16.7V7.3L12 2.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7.3 12 11.8l8-4.5M12 11.8v9.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.2 4.2 0 0 0 6 0l3.2-3.2a4.2 4.2 0 0 0-6-6L11.6 6.4M14 10a4.2 4.2 0 0 0-6 0l-3.2 3.2a4.2 4.2 0 0 0 6 6l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 5H6.5l6 7-6 7H18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-linknode" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="18" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.1 6h7.8M7.2 8l3.6 7.8M16.8 8l-3.6 7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.6 4.8 13.4h6l-1.1 8 8.5-11h-6.1l1.1-7.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-tau" viewBox="0 0 24 24"><path d="M5 5.5c3.8-1.6 10.2-1.6 14 0M12 6.2v12.2M8.4 18.4h7.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.6" cy="16.6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M18.6 14v-1.6M18.6 20.8v-1.4M16 16.6h-1.5M22.7 16.6h-1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 9.6h11" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="5.4" width="2" height="2.9" rx="1" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <header id="topbar">
+      <div class="brand">
+        <div class="logo"><svg class="ic" width="22" height="22"><use href="#i-logo"/></svg></div>
+        <div class="brand-text">
+          <div class="brand-line">
+            <h1>ParallelIK Studio</h1>
+            <span class="brand-tag">并联机构设计映射计算平台</span>
+          </div>
+          <p>STEP / USD / URDF → 运动副与碰撞确认 → 螺旋理论建模 → 实时正逆解 · 六维力 / 逆动力学力矩 · 动画 · RL USD 导出</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="界面色调">
+          <button type="button" class="theme-opt" data-theme-opt="light" aria-pressed="false" title="切换为明亮色调"><svg class="ic" width="13" height="13"><use href="#i-sun"/></svg><span>明亮</span></button>
+          <button type="button" class="theme-opt active" data-theme-opt="dark" aria-pressed="true" title="切换为昏暗色调"><svg class="ic" width="13" height="13"><use href="#i-moon"/></svg><span>昏暗</span></button>
+        </div>
+        <span class="top-divider" aria-hidden="true"></span>
+        <button id="btn-top-export-usd" class="btn" disabled title="选择保存位置并导出含 UsdPhysics 与 RL 元数据的 USD"><svg class="ic" width="14" height="14"><use href="#i-download"/></svg><span>导出 USD</span></button>
+        <button id="btn-open-file" class="btn primary"><svg class="ic" width="14" height="14"><use href="#i-upload"/></svg><span>导入模型 STEP / USD / URDF</span></button>
+        <input type="file" id="file-input" accept=".usd,.usda,.usdc,.stp,.step,.STP,.STEP,.urdf,.URDF" hidden>
+        <div class="session-chip" id="session-chip">未加载模型</div>
+      </div>
+    </header>
+
+    <!-- 循序渐进步骤条 -->
+    <nav id="wizard-bar" aria-label="工作流程">
+      <div id="wizard-steps">
+        <button class="wstep active" id="wstep-import" data-wstep="import"><span class="wnum">1</span><span class="wstep-text"><span class="wlabel">导入模型</span><span class="wsub">STEP / USD / URDF</span></span></button>
+        <span class="wsep" aria-hidden="true"></span>
+        <button class="wstep" id="wstep-configure" data-wstep="configure"><span class="wnum">2</span><span class="wstep-text"><span class="wlabel">运动副与碰撞</span><span class="wsub">确认 / 修改 / 设碰撞</span></span></button>
+        <span class="wsep" aria-hidden="true"></span>
+        <button class="wstep" id="wstep-model" data-wstep="model"><span class="wnum">3</span><span class="wstep-text"><span class="wlabel">运动学建模与计算</span><span class="wsub">闭环约束 · 螺旋自由度</span></span></button>
+        <span class="wsep" aria-hidden="true"></span>
+        <button class="wstep" id="wstep-simulate" data-wstep="simulate"><span class="wnum">4</span><span class="wstep-text"><span class="wlabel">运动学仿真与导出</span><span class="wsub">IK / FK / 力矩 / 动画 / USD</span></span></button>
+      </div>
+      <div id="wizard-tip" class="wizard-tip">按步骤依次点击；每步完成后进入下一步</div>
+    </nav>
+
+    <main id="layout">
+      <!-- ======================= 左栏 ======================= -->
+      <aside id="left-panel" class="panel">
+        <!-- ============ 第一步：导入模型 ============ -->
+        <div id="wiz-import" class="wiz-view">
+          <section class="card wiz-hero import-hero">
+            <div class="hero-eyebrow"><span class="eyebrow-num">01</span><span>导入模型</span></div>
+            <h2>导入模型文件或内置示例</h2>
+            <div id="import-drop" class="import-drop" title="点击选择文件，或把文件拖到这里">
+              <div class="import-icon"><svg class="ic" width="30" height="30"><use href="#i-upload"/></svg></div>
+              <div class="import-title">点击选择，或拖拽模型文件到这里</div>
+              <div class="import-formats"><span>STEP .stp / .step</span><span>USD .usd / .usda / .usdc</span><span>URDF .urdf</span></div>
+            </div>
+            <div id="import-summary" class="import-summary">尚未导入模型。导入后进入第二步：确认 / 修改运动副并设置碰撞。</div>
+            <button id="btn-to-configure" class="btn accent full" disabled>进入第二步：运动副与碰撞 →</button>
+            <div class="subhead subhead-row"><span>内置示例</span><span class="subhead-note">点击即导入</span></div>
+            <div id="sample-buttons" class="btn-group sample-grid"></div>
+            <div class="hint tiny" style="margin-top:8px">STEP 导入后由你分组 Link、定义运动副（参考 cad2urdf 流程）；USD / URDF 导入后直接进入第二步确认 / 修改运动副与碰撞。</div>
+          </section>
+        </div>
+
+        <!-- ============ 第二步：运动副与碰撞 ============ -->
+        <div id="wiz-configure" class="wiz-view hidden">
+          <section class="card wiz-nav-card">
+            <div class="hero-eyebrow"><span class="eyebrow-num">02</span><span>运动副与碰撞</span></div>
+            <div id="wiz-configure-sub" class="hint"></div>
+            <div class="btn-row wrap">
+              <button id="btn-back-import" class="btn small">← 上一步：导入模型</button>
+              <button id="btn-to-model" class="btn accent small">下一步：运动学建模与计算 →</button>
+            </div>
+          </section>
+
+          <!-- STEP 配置阶段 -->
+          <div id="left-step" class="hidden">
+            <section class="card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-cube"/></svg>STEP 导入 · 配置 Link / Joint / USD</h2>
+              <div id="step-summary" class="hint"></div>
+              <div class="btn-row wrap">
+                <button id="btn-step-demo" class="btn primary small">可选：载入 3-RRS 示例分组</button>
+                <button id="btn-step-build" class="btn accent small">生成 USD 并进入建模计算 →</button>
+              </div>
+              <div id="step-msg" class="result-box">按顺序完成：组件归属 → 运动副（3D 直接选圆柱面/球面，或应用特征建议）→ 碰撞 → 静/动平台与驱动件，最后点击「生成 USD 并进入建模计算」。右侧「模型导航」与 3D 高亮联动，单击节点会在左侧展开对应编辑项。</div>
+            </section>
+            <section class="card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-cube"/></svg>组件 → Link 分组（材料 / 密度 / 质量覆盖）</h2>
+              <details class="sec-help"><summary>说明：多个组件如何合并为一个刚体？质量如何计算？</summary><div class="hint">给每个 CAD 组件选择所属 Link（多个组件可合并为一个刚体）。上传后默认每个组件一个 Link，可在此合并；每个 Link 可设置材料与密度，默认质量 = B-rep 体积 × 密度，也可用「质量覆盖」直接指定质量。</div></details>
+              <div id="step-components"></div>
+              <div id="step-links"></div>
+            </section>
+            <section class="card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-link"/></svg>运动副配置（选择圆柱面 / 球面定义运动关系，无需输入坐标）</h2>
+              <details class="sec-help"><summary>说明：如何选面、限位如何生效？</summary><div class="hint">每个运动副由你设置类型与父/子 Link，然后<b>直接在 3D 模型上点选 B-rep 面</b>：<br>· <b>转动副 / 移动副</b>：选父或子 Link 上的一个<b>圆柱面</b>（两侧都选时要求共轴；自动提取轴线方向与轴上点）；<br>· <b>球副</b>：选一个<b>球面</b>（两侧都选时要求同心；自动提取球心；也可再选另一侧圆柱面校验球心落在轴线上）；<br>· <b>固定副</b>：不需要选面。<br>点击父面 / 子面旁的<b>「在模型上选…」</b>进入点选模式：鼠标移到模型上的圆柱面/球面会<b>实时高亮</b>（绿色），单击即绑定并退出；右键或 Esc 取消。也可在右侧「特征面」页签悬停预览、点击选择后点「设为父/子侧面」。选中的面会在 3D 视口持续高亮（蓝色 = 父侧面，黄色 = 子侧面，粉色 = 当前选中特征面），解析出的轴线/球心只读展示。限位（转动副 °，移动副 mm，留空不限位）<b>会在 IK/FK 求解中强制生效，并用于估计第四步 IK 滑块的可用行程。</b></div></details>
+              <div id="step-joints"></div>
+            </section>
+            <section class="card" id="step-collision-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-cube"/></svg>碰撞设置（写入 USD CollisionAPI）</h2>
+              <div class="grid2">
+                <label>全局碰撞近似<select id="step-col-approx"><option value="convexHull">convexHull</option><option value="convexDecomposition">convexDecomposition</option><option value="boundingCube">boundingCube</option><option value="mesh">mesh</option></select></label>
+                <label class="check-inline" style="align-self:end;padding-bottom:6px"><input id="step-col-self" type="checkbox"> 允许自碰撞</label>
+              </div>
+              <div class="subhead">逐 Link 碰撞开关 / 近似方式</div>
+              <div id="step-collision-list"></div>
+              <div class="hint tiny">取消勾选后导出 USD 时设置 collisionEnabled=false：几何仍显示，但物理引擎中该刚体不参与碰撞。</div>
+            </section>
+            <section class="card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-sigma"/></svg>特征面识别与自动匹配（可选） <span id="feat-badge" class="badge gray">—</span></h2>
+              <details class="sec-help"><summary>说明：自动识别哪些特征？勾选建议与手动选面如何配合？</summary><div class="hint">识别所有 B-rep 圆柱面（轴线 / 半径）与球面（球心 / 半径），并自动匹配跨 Link 候选：共轴圆柱 → 转动/移动副；同心球或球心落在另一 Link 圆柱轴线上 → 球副。可以勾选、确认类型后点击「应用勾选建议」加入上面的运动副列表（同样由所选面自动解析几何）；也可以不勾选，直接在运动副卡片点击「在模型上选…」在 3D 模型上自由点选任意圆柱面 / 球面，或在本页「特征面」页签中悬停预览并点击选择。</div></details>
+              <div class="btn-row wrap">
+                <button id="btn-detect-features" class="btn primary small">按当前 Link 分组重新识别</button>
+                <button id="btn-apply-suggestions" class="btn accent small">应用勾选建议</button>
+              </div>
+              <div id="step-feature-summary" class="hint"></div>
+              <div id="step-suggestions"></div>
+            </section>
+            <section class="card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-linknode"/></svg>静平台 / 动平台 / 驱动件</h2>
+              <div class="grid2">
+                <label>静平台 Link<select id="step-base"></select></label>
+                <label>动平台 Link<select id="step-ee"></select></label>
+              </div>
+              <div class="btn-row wrap platform-pick-row">
+                <button id="btn-step-pick-base" class="btn tiny" type="button" data-target-pick="base" data-target-stage="step_config">在 3D 中选静平台</button>
+                <button id="btn-step-pick-ee" class="btn tiny" type="button" data-target-pick="ee" data-target-stage="step_config">在 3D 中选动平台</button>
+              </div>
+              <div class="subhead">驱动件（单选 1-DOF 关节）</div>
+              <div id="step-drivers" class="check-list"></div>
+            </section>
+          </div>
+
+          <!-- USD / URDF ready 阶段的第二步：平台驱动 + 运动副编辑 + 碰撞 -->
+          <div id="left-configure-ready" class="hidden">
+            <section class="card" id="ready-config-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-linknode"/></svg>平台与驱动件确认</h2>
+              <div class="field-row">
+                <label>静平台</label><select id="sel-base"></select>
+                <label>动平台</label><select id="sel-ee"></select>
+              </div>
+              <div class="btn-row wrap platform-pick-row">
+                <button id="btn-ready-pick-base" class="btn tiny" type="button" data-target-pick="base" data-target-stage="ready">在 3D 中选静平台</button>
+                <button id="btn-ready-pick-ee" class="btn tiny" type="button" data-target-pick="ee" data-target-stage="ready">在 3D 中选动平台</button>
+                <button id="btn-apply-platforms" class="btn small">重新映射平台</button>
+              </div>
+              <div class="subhead">驱动件（勾选 1-DOF 关节） <span id="driver-badge" class="badge">—</span></div>
+              <div id="driver-list" class="check-list"></div>
+              <button id="btn-apply-drivers" class="btn small full">应用驱动件</button>
+              <div id="diag-summary" class="hint tiny diag-box"></div>
+            </section>
+
+            <section class="card" id="ready-joints-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-link"/></svg>运动副确认 / 编辑</h2>
+              <div class="hint">列出导入解析得到的关节，可修改类型、父/子刚体、锚点（当前基准世界系 mm）、轴向（世界系向量）与限位（转动 ° / 移动 mm；下限不得大于上限）；点击「应用运动副修改」后后端原子重建闭环模型并重新校验自由度与驱动。<b>新增运动副</b>点击「+ 新建运动副」：选择父/子刚体后再选<b>圆柱面 / 球面特征面</b>（下拉列表或「在模型上选」3D 点选），平台自动解析锚点与轴向，无需手输坐标。<b>限位会在 IK/FK 求解中强制生效，并决定第四步 IK 滑块的可拖动范围。</b></div>
+              <div class="pick-head" id="ready-joints-head">
+                <span class="pick-title" id="ready-joints-count">运动副（0）</span>
+                <button id="btn-add-ready-joint" type="button" class="btn tiny" title="按圆柱面 / 球面特征面新建运动副">+ 新建运动副</button>
+              </div>
+              <div id="ready-joints-list"></div>
+              <button id="btn-apply-joints" class="btn primary small full">应用运动副修改</button>
+              <div id="joints-result" class="result-box">—</div>
+            </section>
+
+            <section class="card" id="collision-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-cube"/></svg>碰撞设置</h2>
+              <div class="grid2">
+                <label>全局碰撞近似<select id="col-approximation"><option value="convexHull">convexHull</option><option value="convexDecomposition">convexDecomposition</option><option value="boundingCube">boundingCube</option><option value="mesh">mesh</option></select></label>
+                <label class="check-inline" style="align-self:end;padding-bottom:6px"><input id="col-self-collision" type="checkbox"> 允许自碰撞</label>
+              </div>
+              <div class="subhead">逐刚体碰撞开关 / 近似方式</div>
+              <div id="collision-bodies"></div>
+              <button id="btn-collision-apply" class="btn primary small full">应用碰撞设置</button>
+              <div id="collision-result" class="result-box">—</div>
+              <div class="hint tiny">导出 USD 时写入 CollisionAPI（collisionEnabled 与逐 body 近似方式）；关闭碰撞的刚体仍保留可视 Mesh。</div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ============ 第三步：运动学建模与计算 ============ -->
+        <div id="wiz-model" class="wiz-view hidden">
+          <section class="card wiz-hero">
+            <div class="hero-eyebrow"><span class="eyebrow-num">03</span><span>运动学建模与计算</span></div>
+            <h2>建立统一闭环约束模型</h2>
+            <div class="hint">第二步确认的运动副会映射为统一闭环约束模型：<b>T<sub>body0</sub>·T0·M(q) = T<sub>body1</sub>·T1</b>。点击下方按钮执行：连通性检查 → 闭环约束投影 → 约束雅可比 / 螺旋零空间 → 动平台自由度与允许螺旋 → 驱动雅可比完备性 → 连杆位姿与闭环残差。</div>
+            <button id="btn-run-modeling" class="btn primary full">执行运动学建模与计算</button>
+            <div id="model-result" class="result-box">尚未执行建模计算。请确认第二步后点击上方按钮。</div>
+            <div class="btn-row wrap" style="margin-top:8px">
+              <button id="btn-model-back" class="btn small">← 返回修改运动副</button>
+              <button id="btn-to-simulate" class="btn accent small" disabled>进入第四步：运动学仿真 →</button>
+            </div>
+            <div class="hint tiny" style="margin-top:8px">右侧面板同步显示螺旋理论完整分析：约束螺旋、允许运动螺旋、支链螺旋系、驱动雅可比、连杆位姿与运动趋势。</div>
+          </section>
+        </div>
+
+        <!-- ============ 第四步：运动学仿真与导出 ============ -->
+        <div id="wiz-simulate" class="wiz-view hidden">
+          <section class="card wiz-nav-card">
+            <div class="hero-eyebrow"><span class="eyebrow-num">04</span><span>运动学仿真与导出</span></div>
+            <div class="hint">左栏按功能收纳为 6 组（点击大按钮展开 / 收起）：<b>运动学求解（IK / FK）</b>、<b>六维力 · 关节力矩</b>、<b>运动趋势</b>、<b>动画</b>、<b>质量与物理</b>、<b>导出</b>。确认后可一键导出含 UsdPhysics 与 RL 元数据的 USD。</div>
+            <div class="btn-row wrap">
+              <button id="btn-back-model" class="btn small">← 返回建模计算</button>
+              <button id="btn-export-usd-main" class="btn primary small">导出 USD（UsdPhysics + RL）</button>
+              <button id="btn-export-report-main" class="btn small">导出分析报告</button>
+            </div>
+            <div id="export-links-main" class="export-links"></div>
+          </section>
+
+          <div id="left-ready" class="hidden">
+            <div id="constraint-guard" class="constraint-guard hidden" role="alert" aria-live="assertive"></div>
+            <section class="card" id="ik-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-linknode"/></svg>逆解 IK（螺旋允许自由度 → 驱动值）</h2>
+              <div class="hint">先由螺旋理论约束求出动平台允许自由度，下方<b>只显示这些自由度</b>（例如 3-RRS 为 3 DOF / 2R1T → 2 个转动 + 1 个移动）。每个滑块沿对应瞬时螺旋轴增量拖动动平台目标，实时逆解驱动值。</div>
+              <div id="ik-branch-panel" class="ik-branch-block hidden">
+                <div class="ik-branch-head">
+                  <div class="ik-branch-title">
+                    <span class="ib-title-main">连杆位形 · 肘部装配构型</span>
+                    <span class="ik-branch-count" id="ik-branch-count">—</span>
+                  </div>
+                  <div class="ik-branch-tools">
+                    <button type="button" id="btn-ik-branch-refresh" class="btn tiny" title="在当前末端位姿重新枚举全部逆解根">↻ 重新枚举</button>
+                    <button type="button" id="btn-ik-branch-auto" class="btn tiny" title="解除构型锁定，让 IK 从当前位形连续延拓">自动跟随</button>
+                  </div>
+                </div>
+                <div id="ik-branch-cards" class="ik-branch-cards"></div>
+                <div id="ik-branch-note" class="ik-branch-note">同一末端位姿通常对应两组逆解（装配支路）。点选卡片可保持末端位姿不变、翻转肘部构型并锁定；锁定后拖动自由度滑块，IK 会留在该支路内。</div>
+              </div>
+              <div id="ik-dof-summary" class="dof-summary">—</div>
+              <div id="ik-dof-panel" class="ik-slider-block">
+                <div class="hint tiny">加载模型并完成螺旋分析后，将按自由度生成滑块控件。</div>
+              </div>
+              <div class="hint tiny">拖动滑块 / 点 +/− 沿允许自由度增量运动（大增量自动分步积分并重新取瞬时螺旋轴）；松手或停止输入约 0.25s 后刷新螺旋分析。滑块显示本次增量累计值。</div>
+              <div class="btn-row wrap">
+                <button id="btn-solve-ik" class="btn primary small">应用当前自由度增量</button>
+                <button id="btn-target-reset" class="btn small">滑杆归零</button>
+                <button id="btn-reset-q" class="btn small">回装配零位</button>
+              </div>
+              <div id="ik-result" class="result-box">尚未求解</div>
+            </section>
+
+            <section class="card" id="fk-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-play"/></svg>驱动正解 FK（驱动值 → 位姿）</h2>
+              <div class="hint">拖动滑块改变驱动量（转动副 °，移动副 mm）。并联机构正解 = 固定驱动坐标，解闭环约束得被动关节与动平台位姿。</div>
+              <div id="fk-sliders"></div>
+              <div class="btn-row wrap">
+                <button id="btn-sync-fk" class="btn small">滑块同步当前状态</button>
+                <button id="btn-solve-fk" class="btn small accent">按滑块值求解 FK</button>
+              </div>
+              <div id="fk-result" class="result-box">—</div>
+            </section>
+
+            <section class="card" id="dyn-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-bolt"/></svg>六维力 · 逆运动学关节力矩（逆动力学）</h2>
+              <div class="hint">给动平台参考点 P（动平台体坐标系原点）施加<b>六维外载</b> W<sub>P</sub> = [M<sub>x</sub>, M<sub>y</sub>, M<sub>z</sub>; F<sub>x</sub>, F<sub>y</sub>, F<sub>z</sub>]，并给定 P 点的<b>速度 v<sub>P</sub> · 角速度 ω</b> 与<b>加速度 a<sub>P</sub> · 角加速度 α</b>（均在基座空间系，SI 单位），由虚功率原理求出各驱动关节所需力矩/推力：惯性项取<b>全部运动刚体</b>（含连杆与动平台）的 Newton–Euler 旋量，质量/质心/主惯量取自<b>导入的 STEP（CAD B-rep 精确积分）</b>质量属性。</div>
+              <details class="sec-help"><summary>原理与求解链条（第一性原理）</summary><div class="hint">
+                ① 速度层：闭环约束 J<sub>c</sub>·q̇ = 0 ⇒ 驱动速率 q̇<sub>a</sub> 唯一决定全关节速率 q̇ = Q·q̇<sub>a</sub>（Q = qdot_basis）与平台 Twist V<sub>ee</sub> = G·q̇<sub>a</sub>；给定 (ω, v<sub>P</sub>) ⇒ V = [ω; v<sub>O</sub>]，v<sub>O</sub> = v<sub>P</sub> − ω×p<sub>P</sub>，取最小范数解 q̇<sub>a</sub> = G<sup>+</sup>V。<br>
+                ② 加速度层：A = J·q̈ + J̇·q̇，闭环加速度约束 J<sub>c</sub>·q̈ + J̇<sub>c</sub>·q̇ = 0 消去被动加速度 ⇒ A<sub>ee</sub> = G·q̈<sub>a</sub> + b，q̈<sub>a</sub> = G<sup>+</sup>(A − b)。其中 a<sub>P</sub> = v̇<sub>O</sub> + ω×v<sub>O</sub> + α×p<sub>P</sub> + ω×(ω×p<sub>P</sub>)。<br>
+                ③ 力层（虚功率）：τ<sub>a</sub> = Σ<sub>b</sub>(J<sub>b</sub>Q)ᵀ(W<sub>惯性,b</sub> − W<sub>重力,b</sub>) − GᵀW<sub>外载,O</sub>，其中 W<sub>惯性,b</sub> = [I<sub>c</sub>α + ω×I<sub>c</sub>ω + c×f; f]，f = m(v̇<sub>O</sub> + ω×v<sub>O</sub> + α×c + ω×(ω×c))；外载平移到空间原点：W<sub>O</sub> = [M<sub>P</sub> + p<sub>P</sub>×F; F]。结果附<b>虚功率恒等式与残差校核</b>。
+              </div></details>
+              <div class="dyn-tabs" id="dyn-tabs" role="tablist" aria-label="逆动力学输入分组">
+                <button type="button" class="dyn-tab active" data-dyn-tab="wrench" role="tab" aria-selected="true" title="六维外载 W_P = [Mx, My, Mz; Fx, Fy, Fz]，作用于动平台参考点 P（基座系）">
+                  <span class="dyn-tab-ico">W</span>
+                  <span class="dyn-tab-text"><b>力 / 力矩</b><small id="dyn-sum-wrench">空载</small></span>
+                </button>
+                <button type="button" class="dyn-tab" data-dyn-tab="vel" role="tab" aria-selected="false" title="动平台参考点 P 的速度 v_P 与角速度 ω（基座系）">
+                  <span class="dyn-tab-ico">v</span>
+                  <span class="dyn-tab-text"><b>速度</b><small id="dyn-sum-vel">静止</small></span>
+                </button>
+                <button type="button" class="dyn-tab" data-dyn-tab="acc" role="tab" aria-selected="false" title="动平台参考点 P 的加速度 a_P 与角加速度 α（基座系）">
+                  <span class="dyn-tab-ico">a</span>
+                  <span class="dyn-tab-text"><b>加速度</b><small id="dyn-sum-acc">为零</small></span>
+                </button>
+              </div>
+
+              <div class="dyn-pane" data-dyn-pane="wrench" role="tabpanel">
+                <div class="dyn-pane-head"><b>六维外载 W<sub>P</sub></b><span>作用于动平台参考点 P · 基座空间系</span></div>
+                <div class="dyn-group-label"><span>外载力 F</span><em>N</em></div>
+                <div class="grid3 dyn-grid">
+                  <label title="外载力 Fx（基座空间系，N）">Fx<input id="dyn-fx" type="number" step="0.2" value="0"></label>
+                  <label title="外载力 Fy（基座空间系，N）">Fy<input id="dyn-fy" type="number" step="0.2" value="0"></label>
+                  <label title="外载力 Fz（基座空间系，N）">Fz<input id="dyn-fz" type="number" step="0.2" value="0"></label>
+                </div>
+                <div class="dyn-group-label"><span>外载力矩 M</span><em>N·m</em></div>
+                <div class="grid3 dyn-grid">
+                  <label title="外载力矩 Mx（基座空间系，N·m）">Mx<input id="dyn-mx" type="number" step="0.01" value="0"></label>
+                  <label title="外载力矩 My（基座空间系，N·m）">My<input id="dyn-my" type="number" step="0.01" value="0"></label>
+                  <label title="外载力矩 Mz（基座空间系，N·m）">Mz<input id="dyn-mz" type="number" step="0.01" value="0"></label>
+                </div>
+              </div>
+
+              <div class="dyn-pane hidden" data-dyn-pane="vel" role="tabpanel" hidden>
+                <div class="dyn-pane-head"><b>平台参考点 P 速度 / 角速度</b><span>基座空间系</span></div>
+                <div class="dyn-group-label"><span>角速度 ω</span><em>rad/s</em></div>
+                <div class="grid3 dyn-grid">
+                  <label title="动平台角速度 ωx，rad/s">ωx<input id="dyn-wx" type="number" step="0.05" value="0"></label>
+                  <label title="动平台角速度 ωy，rad/s">ωy<input id="dyn-wy" type="number" step="0.05" value="0"></label>
+                  <label title="动平台角速度 ωz，rad/s">ωz<input id="dyn-wz" type="number" step="0.05" value="0"></label>
+                </div>
+                <div class="dyn-group-label"><span>线速度 v<sub>P</sub></span><em>m/s</em></div>
+                <div class="grid3 dyn-grid">
+                  <label title="参考点 P 线速度 vPx，m/s">vPx<input id="dyn-vx" type="number" step="0.005" value="0"></label>
+                  <label title="参考点 P 线速度 vPy，m/s">vPy<input id="dyn-vy" type="number" step="0.005" value="0"></label>
+                  <label title="参考点 P 线速度 vPz，m/s">vPz<input id="dyn-vz" type="number" step="0.005" value="0"></label>
+                </div>
+              </div>
+
+              <div class="dyn-pane hidden" data-dyn-pane="acc" role="tabpanel" hidden>
+                <div class="dyn-pane-head"><b>平台参考点 P 加速度 / 角加速度</b><span>基座空间系</span></div>
+                <div class="dyn-group-label"><span>角加速度 α</span><em>rad/s²</em></div>
+                <div class="grid3 dyn-grid">
+                  <label title="动平台角加速度 αx，rad/s²">αx<input id="dyn-alx" type="number" step="0.1" value="0"></label>
+                  <label title="动平台角加速度 αy，rad/s²">αy<input id="dyn-aly" type="number" step="0.1" value="0"></label>
+                  <label title="动平台角加速度 αz，rad/s²">αz<input id="dyn-alz" type="number" step="0.1" value="0"></label>
+                </div>
+                <div class="dyn-group-label"><span>线加速度 a<sub>P</sub></span><em>m/s²</em></div>
+                <div class="grid3 dyn-grid">
+                  <label title="参考点 P 线加速度 aPx，m/s²">aPx<input id="dyn-ax" type="number" step="0.05" value="0"></label>
+                  <label title="参考点 P 线加速度 aPy，m/s²">aPy<input id="dyn-ay" type="number" step="0.05" value="0"></label>
+                  <label title="参考点 P 线加速度 aPz，m/s²">aPz<input id="dyn-az" type="number" step="0.05" value="0"></label>
+                </div>
+              </div>
+              <div class="btn-row wrap dyn-opts">
+                <label class="check-inline"><input id="dyn-inc-gravity" type="checkbox" checked> 计重力</label>
+                <label class="check-inline"><input id="dyn-inc-inertia" type="checkbox" checked> 计惯性（全部连杆 + 动平台）</label>
+              </div>
+              <div class="btn-row wrap">
+                <button id="btn-dyn-solve" class="btn primary small">求解各驱动关节力矩 τ</button>
+                <button id="btn-dyn-zero" class="btn small" title="全部输入清零（静止 · 空载）">输入清零</button>
+                <button id="btn-dyn-gravity" class="btn small" title="仅保留重力项：估算当前位形下的重力保持力矩">重力保持</button>
+              </div>
+              <div id="dyn-result" class="result-box">尚未求解。默认输入为「静止 · 空载」，直接点「求解」即得当前位形的重力保持力矩；3D 视口中会按外力（玫红）/ 外力矩（紫）方向绘制外载箭头。</div>
+            </section>
+
+            <section class="card" id="anim-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-play"/></svg>运动动画（起终点插补 / 录制路径 · 多项式速度）</h2>
+              <div class="hint">两种制作方式：<b>A 起终点插补</b>——选起点与终点位姿，按平均速度逐帧闭环插补；<b>B 录制路径 · 多项式速度</b>——点「开始录制」后拖动「驱动正解 FK」滑块（或 IK 滑杆 / 3D 拖拽）实时采集路径路点，停止后用<b>分段三次保形多项式（PCHIP 保形 Hermite 样条）</b>逐段插值全部录制路点得到路径 P(u)（多段往复 / 折返动作完整还原；也可切换为全局单多项式），再由多项式速度时间律 s(τ) 决定快慢：q<sub>d</sub>(t) = P<sub>d</sub>(s(t/T))，每帧闭环正解保证构型闭合。播放与 WebM 录制全程在浏览器完成。</div>
+
+              <div class="anim-mode-tabs" id="anim-mode-tabs" role="tablist" aria-label="动画制作方式">
+                <button type="button" class="anim-mode-tab active" data-anim-mode="interp" role="tab" aria-selected="true" title="选定初始位姿与目标位姿，由后端逐帧闭环插补">
+                  <span class="amt-ico">A</span>
+                  <span class="amt-text"><b>起终点插补</b><small>起点 + 终点 → 逐帧插补</small></span>
+                </button>
+                <button type="button" class="anim-mode-tab" data-anim-mode="record" role="tab" aria-selected="false" title="拖动滑块录制路径点，再以多项式拟合路径并用多项式速度时间律决定快慢">
+                  <span class="amt-ico">B</span>
+                  <span class="amt-text"><b>录制路径 · 多项式速度</b><small>拖滑块采路点 → 多项式速度</small></span>
+                </button>
+              </div>
+
+              <!-- 方式 A：起终点插补 -->
+              <div class="anim-pane" id="anim-pane-interp" data-anim-pane="interp" role="tabpanel">
+                <div class="anim-pose-grid">
+                  <div class="anim-pose-box">
+                    <div class="anim-pose-head"><b>初始位姿</b><button id="btn-anim-capture-start" class="btn tiny">起点←当前位姿</button></div>
+                    <div id="anim-start-info" class="anim-info muted">未捕获</div>
+                  </div>
+                  <div class="anim-pose-box">
+                    <div class="anim-pose-head"><b>目标位姿</b><button id="btn-anim-capture-end" class="btn tiny">终点←当前位姿</button></div>
+                    <div id="anim-end-info" class="anim-info muted">未捕获</div>
+                  </div>
+                </div>
+                <div class="line c2 anim-interp-row">
+                  <label>插补方式<select id="anim-mode"><option value="joint" selected>关节空间线性（推荐）</option><option value="cartesian">笛卡尔直线 + 姿态插值</option></select></label>
+                  <div class="anim-law-info muted" id="anim-mode-info">驱动量按归一化参数 s 线性插值，每帧闭环 FK（最稳健）。</div>
+                </div>
+                <div class="btn-row wrap">
+                  <button id="btn-anim-generate" class="btn primary small">生成插补动画</button>
+                </div>
+              </div>
+
+              <!-- 方式 B：录制路径 + 多项式速度 -->
+              <div class="anim-pane hidden" id="anim-pane-record" data-anim-pane="record" role="tabpanel" hidden>
+                <div class="anim-rec-bar">
+                  <button type="button" id="btn-anim-rec-start" class="btn primary small" title="开始/继续录制：随后拖动 FK 驱动滑块（或 IK 滑杆、3D 拖拽），系统实时采集路点">● 开始录制</button>
+                  <button type="button" id="btn-anim-rec-stop" class="btn small" disabled>■ 停止录制</button>
+                  <button type="button" id="btn-anim-rec-clear" class="btn small" disabled>清空路点</button>
+                  <span id="anim-rec-badge" class="anim-rec-badge idle">未录制</span>
+                </div>
+                <div id="anim-rec-status" class="anim-rec-status muted">尚未录制：先点「开始录制」，再拖动上方「驱动正解 FK」滑块移动机构（也可用 IK 滑杆或 3D 视口拖拽），系统实时采集路点。录制时长只决定路点先后顺序，<b>最终运动快慢由下方多项式速度时间律决定</b>。</div>
+                <div class="anim-poly-grid">
+                  <label>路径拟合方式<select id="anim-poly-mode" title="分段三次多项式（PCHIP 保形样条）逐段插值全部录制路点，完整还原多段/往复动作；全局单多项式只适合单次平滑扫掠">
+                    <option value="spline" selected>分段三次多项式（保形样条·推荐）</option>
+                    <option value="global">全局单多项式（仅单次平滑动作）</option>
+                  </select></label>
+                  <label id="anim-poly-degree-wrap" class="hidden">全局多项式阶数<select id="anim-poly-degree">
+                    <option value="3">3 阶</option>
+                    <option value="5" selected>5 阶（推荐）</option>
+                    <option value="7">7 阶</option>
+                    <option value="9">9 阶</option>
+                  </select></label>
+                  <label>速度时间律<select id="anim-poly-law">
+                    <option value="const">匀速 v(t)=v̄</option>
+                    <option value="cubic" selected>三次多项式 S 曲线</option>
+                    <option value="quintic">五次多项式 S 曲线</option>
+                    <option value="linear">线性速度多项式 v₀ → v₁</option>
+                    <option value="custom">自定义速度多项式 c₀..c₃</option>
+                  </select></label>
+                </div>
+                <div class="anim-poly-params">
+                  <div id="anim-poly-info" class="anim-law-info">s(τ)=3τ²−2τ³；v(τ)=6v̄·τ(1−τ)，峰值 1.5v̄，起停速度为 0（平滑启停，推荐）。</div>
+                  <div id="anim-poly-params-linear" class="line c2 hidden">
+                    <label>起速 v₀ (mm/s)<input id="anim-poly-v0" type="number" min="0" step="1" value="0"></label>
+                    <label>末速 v₁ (mm/s)<input id="anim-poly-v1" type="number" min="0" step="1" value="20"></label>
+                  </div>
+                  <div id="anim-poly-params-custom" class="hidden">
+                    <div class="line c4 anim-poly-c4">
+                      <label>c₀<input id="anim-poly-c0" type="number" step="0.1" value="1"></label>
+                      <label>c₁<input id="anim-poly-c1" type="number" step="0.1" value="0"></label>
+                      <label>c₂<input id="anim-poly-c2" type="number" step="0.1" value="0"></label>
+                      <label>c₃<input id="anim-poly-c3" type="number" step="0.1" value="0"></label>
+                    </div>
+                    <div class="anim-law-info muted">v(τ)=c₀+c₁τ+c₂τ²+c₃τ³（τ=t/T∈[0,1]，要求 ∫₀¹v dτ &gt; 0）；s(τ)=∫₀^τv dτ / ∫₀¹v dτ，整体快慢由「平均速度」缩放。</div>
+                  </div>
+                </div>
+                <div class="btn-row wrap">
+                  <button type="button" id="btn-anim-gen-poly" class="btn primary small" disabled>生成多项式动画</button>
+                </div>
+              </div>
+
+              <!-- 输出参数与播放（两种方式共用） -->
+              <div class="anim-out-head">输出参数与播放（A / B 共用）</div>
+              <div class="line c3">
+                <label>末端平均速度 (mm/s)<input id="anim-speed" type="number" min="0.1" step="1" value="20"></label>
+                <label>帧率 fps<select id="anim-fps"><option value="24">24</option><option value="30" selected>30</option><option value="60">60</option></select></label>
+                <label>手动指定时长 (s，0 = 自动)<input id="anim-duration" type="number" min="0" step="0.1" value="0"></label>
+              </div>
+              <div class="btn-row wrap">
+                <button id="btn-anim-play" class="btn accent small" disabled>▶ 播放</button>
+                <button id="btn-anim-stop" class="btn small" disabled>停止并回到目标</button>
+                <label class="check-inline"><input type="checkbox" id="chk-anim-loop"> 循环</label>
+                <button id="btn-anim-record" class="btn small" disabled title="播放动画的同时录制 3D 视口并下载 WebM 视频">录制 WebM</button>
+                <button id="btn-anim-json" class="btn small" disabled title="下载轨迹帧数据 JSON">导出轨迹 JSON</button>
+              </div>
+              <div class="anim-progress-row">
+                <input id="anim-progress" type="range" min="0" max="0" value="0" step="any" disabled>
+                <span id="anim-frame-label" class="anim-frame-label">0 / 0</span>
+              </div>
+              <div id="anim-live" class="anim-live">—</div>
+              <div id="anim-result" class="result-box">尚未生成动画。方式 A 请捕获起点与终点位姿；方式 B 请先录制路径点。</div>
+            </section>
+
+            <section class="card" id="physics-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-cube"/></svg>质量参数与 USD 物理（强化学习就绪）</h2>
+              <div class="hint">质量 / 质心 / 主惯量由<b>导入模型本身</b>决定：<b>STEP</b> 用 OCCT 对 B-rep 精确积分体积与惯量，<b>URDF</b> 读 inertial，<b>USD</b> 读 MassAPI / 封闭网格积分；再乘<b>材料密度</b>（质量 = 体积 × 密度），或用「质量覆盖」直接指定质量（惯量按质量比例缩放）。材料下拉 = <b>常见工程材料</b>（金属 / 复合材料 / 工程塑料共 20 种）+ <b>STEP 导入参数</b>（默认：导入时每个刚体的原始材料 / 密度 / 质量），也可手动改密度自定义。修改后点「应用质量 / 物理参数」写入模型。</div>
+              <details class="sec-help usd-spec-help">
+                <summary>USD 物理参数导出说明（实际写入 UsdPhysics 的内容）</summary>
+                <ul class="usd-spec-list">
+                  <li><b>MassAPI（逐刚体 /World/Bodies/*）</b>：写入质量 mass、质心 centerOfMass、主惯量 diagonalInertia 与主轴 principalAxes —— 由当前材料 / 密度 / 质量覆盖决定；<code>parIK:material</code> / <code>parIK:density</code> / <code>parIK:massSource</code> / <code>parIK:volumeM3</code> 只是记录属性，不会单独改变质量。</li>
+                  <li><b>CollisionAPI + MeshCollisionAPI（逐刚体 Mesh）</b>：逐刚体 <code>collisionEnabled</code> 开关 + <code>approximation</code>（逐刚体覆盖或全局碰撞近似）。</li>
+                  <li><b>PhysicsMaterial（全局唯一 /World/Looks/PhysicsMaterial）</b>：静摩擦、动摩擦、恢复系数只有一套，绑定到全部启用碰撞的 Mesh —— 不会按材料各写一套摩擦。</li>
+                  <li><b>PhysicsScene</b>：重力方向 + 大小；<b>ArticulationRootAPI</b> 挂在 /World。</li>
+                  <li><b>关节与驱动</b>：Revolute / Prismatic / Spherical / Fixed + 限位；驱动件上写 <b>DriveAPI</b>（angular / linear，type=force，stiffness / damping / maxForce，目标位置 0）；静平台自动生成 WorldFix 固定副；闭环转动副按球副（点闭合）导出并标 <code>parIK:closurePoint</code>。</li>
+                  <li><b>RL 元数据 parIK:rl:*</b>：actionSpace=driver_position_targets、actionDim、driverOrder / jointOrder 与限位、linkMassesKg、dt、gravity、ready。</li>
+                  <li><b>不写入</b>：外观材质（UsdPreviewSurface）与渲染颜色；USD 里也没有「按材料分别设摩擦」的结构。</li>
+                </ul>
+              </details>
+              <div id="physics-summary" class="hint tiny"></div>
+              <div class="usd-reuse-row">
+                <button id="btn-usd-reuse" class="reuse-switch" type="button" role="switch" aria-checked="true" title="开：下方「导出 USD」直接使用本卡已应用的力学参数；关：下方「导出」卡改用独立的 USD 导出自定义物理参数（不改本卡与逆动力学质量属性）">
+                  <span class="rs-track" aria-hidden="true"><span class="rs-thumb"></span></span>
+                  <span class="rs-text">
+                    <b>复用到下方「导出 USD」</b>
+                    <small id="usd-reuse-desc">开：USD 导出直接使用本卡「应用质量 / 物理参数」后的材料、密度、质量覆盖与全局物理配置。</small>
+                  </span>
+                  <span class="rs-state" id="usd-reuse-state">复用中</span>
+                </button>
+              </div>
+              <div id="physics-bodies"></div>
+              <details class="phys-advanced">
+                <summary>全局物理 / 驱动参数（摩擦 · 驱动刚度阻尼 · 重力 · 碰撞）</summary>
+                <div class="grid3">
+                  <label>静摩擦系数<input id="phys-static-friction" type="number" step="0.05" min="0"></label>
+                  <label>动摩擦系数<input id="phys-dynamic-friction" type="number" step="0.05" min="0"></label>
+                  <label>恢复系数<input id="phys-restitution" type="number" step="0.01" min="0" max="1"></label>
+                  <label>转动驱动刚度 N·m/rad<input id="phys-rev-stiffness" type="number" step="1" min="0"></label>
+                  <label>转动驱动阻尼<input id="phys-rev-damping" type="number" step="0.1" min="0"></label>
+                  <label>转动最大力矩 N·m<input id="phys-rev-force" type="number" step="1" min="0"></label>
+                  <label>移动驱动刚度 N/m<input id="phys-pris-stiffness" type="number" step="10" min="0"></label>
+                  <label>移动驱动阻尼<input id="phys-pris-damping" type="number" step="1" min="0"></label>
+                  <label>移动最大推力 N<input id="phys-pris-force" type="number" step="10" min="0"></label>
+                  <label>重力 x (m/s²)<input id="phys-gx" type="number" step="0.1"></label>
+                  <label>重力 y (m/s²)<input id="phys-gy" type="number" step="0.1"></label>
+                  <label>重力 z (m/s²)<input id="phys-gz" type="number" step="0.1"></label>
+                  <label>碰撞近似<select id="phys-collision"><option value="convexHull">convexHull</option><option value="convexDecomposition">convexDecomposition</option><option value="boundingCube">boundingCube</option><option value="mesh">mesh</option></select></label>
+                  <label>RL 控制频率 Hz<input id="phys-rl-fps" type="number" step="10" min="1"></label>
+                  <label class="check-inline"><input id="phys-self-collision" type="checkbox"> 允许自碰撞</label>
+                </div>
+              </details>
+              <div class="btn-row wrap">
+                <button id="btn-physics-apply" class="btn primary small">应用质量 / 物理参数</button>
+                <button id="btn-physics-reset" class="btn small">恢复已保存值</button>
+              </div>
+              <div id="physics-result" class="result-box">—</div>
+            </section>
+
+            <section class="card" id="trend-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-sigma"/></svg>运动趋势（瞬时速度场）</h2>
+              <div class="field-row"><label>输入模式</label>
+                <select id="sel-trend-mode">
+                  <option value="drivers">驱动速率（rad/s 或 m/s）</option>
+                  <option value="ee_twist">末端目标 Twist [ω; v]</option>
+                </select>
+              </div>
+              <div id="trend-driver-inputs"></div>
+              <div id="trend-ee-inputs" class="hidden grid3">
+                <label>ωx (rad/s)<input id="tw-wx" type="number" step="0.05" value="0"></label>
+                <label>ωy (rad/s)<input id="tw-wy" type="number" step="0.05" value="0"></label>
+                <label>ωz (rad/s)<input id="tw-wz" type="number" step="0.05" value="0"></label>
+                <label>vx (m/s)<input id="tw-vx" type="number" step="0.005" value="0"></label>
+                <label>vy (m/s)<input id="tw-vy" type="number" step="0.005" value="0"></label>
+                <label>vz (m/s)<input id="tw-vz" type="number" step="0.005" value="0.01"></label>
+              </div>
+              <div class="btn-row wrap">
+                <button id="btn-trend" class="btn primary small">计算运动趋势</button>
+                <label class="check-inline"><input type="checkbox" id="chk-show-trend" checked> 显示趋势箭头</label>
+              </div>
+              <div id="trend-result" class="result-box">尚未计算。左侧给出驱动件速率（rad/s 或 m/s）或直接给末端 Twist，点击「计算运动趋势」后：各连杆速度 / 角速度明细显示在<b>右栏「运动趋势」卡</b>，3D 视口同步绘制趋势箭头，此处给出平台 Twist 摘要。</div>
+            </section>
+
+            <section class="card" id="export-card">
+              <h2><svg class="h-ico" width="14" height="14"><use href="#i-download"/></svg>导出（USD 含物理 / RL 参数 · 报告）</h2>
+              <div class="hint">「保存当前 USD」把当前模型写成 UsdPhysics ASCII（.usda）：逐刚体 <b>MassAPI</b>（质量 / 质心 / 主惯量）+ <b>CollisionAPI / MeshCollisionAPI</b>、全局 <b>PhysicsMaterial</b>（静 / 动摩擦、恢复系数）、<b>PhysicsScene</b> 重力、关节限位、驱动件 <b>DriveAPI</b> 与 <code>parIK:rl:*</code> 元数据；不写入外观材质 / 渲染颜色。</div>
+              <div id="usd-src-bar" class="usd-src-bar"></div>
+              <div class="usd-custom-wrap">
+                <button id="btn-usd-custom-toggle" class="btn small usd-custom-toggle" type="button" aria-expanded="false" aria-controls="usd-custom-panel">自定义 USD 导出物理参数…</button>
+                <div id="usd-custom-panel" class="usd-custom-panel hidden"></div>
+              </div>
+              <div class="btn-row wrap">
+                <button id="btn-export-usd" class="btn small" title="选择保存位置并导出当前 USD">保存当前 USD</button>
+                <button id="btn-export-report" class="btn small">导出分析报告 (Markdown)</button>
+              </div>
+              <div id="export-links" class="export-links"></div>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <div class="panel-resizer" id="resizer-left" role="separator" aria-orientation="vertical" title="拖动调整左栏宽度（双击复位）"></div>
+
+      <!-- ======================= 中间 3D 视口 ======================= -->
+      <section id="viewport-wrap">
+        <div id="viewport"></div>
+        <div id="hud-top">
+          <div id="hud-top-left" class="hud-box">
+            <div class="hud-name-row"><span class="hud-live-dot"></span><div id="hud-model-name">未加载模型</div></div>
+            <div id="hud-stats" class="hud-sub"></div>
+            <div id="sel-filter-row" class="sel-filter-row" data-filter="any">
+              <span class="sf-dot"></span>
+              <label for="sel-filter">选择过滤器</label>
+              <select id="sel-filter" autocomplete="off" title="限制 3D 视口中可点击拾取的对象类型">
+                <option value="any">无过滤器 · 体 + 面</option>
+                <option value="body">仅体（Link / 刚体）</option>
+                <option value="face">仅面（圆柱面 / 球面）</option>
+              </select>
+            </div>
+            <!-- 零件显隐状态条：有隐藏零件时出现，可一键反转隐藏 / 显示全部 -->
+            <div id="hidden-pill" class="hidden-pill hidden" role="status" aria-live="polite"></div>
+          </div>
+          <div id="hud-top-right" class="view-toggles">
+            <div class="hud-group" role="group" aria-label="叠加图层">
+              <span class="hud-group-label">图层</span>
+              <button class="toggle-btn active" data-toggle="grid">网格</button>
+              <button class="toggle-btn active" data-toggle="joints">关节</button>
+              <button class="toggle-btn active" data-toggle="constraints">约束力线</button>
+              <button class="toggle-btn active" data-toggle="axes">转轴</button>
+              <button class="toggle-btn active" data-toggle="target">目标</button>
+              <button class="toggle-btn active" data-toggle="trend">趋势</button>
+              <button class="toggle-btn active" data-toggle="wrench">外载</button>
+            </div>
+            <div class="hud-group" role="group" aria-label="视图控制">
+              <span class="hud-group-label">视图</span>
+              <button class="btn tiny" id="btn-present" title="演示视图：隐藏关节/力线/转轴/标签/目标等叠加层，突出机构本体运动（动画播放时自动开启）">演示</button>
+              <button class="btn tiny" id="btn-view-fit" title="适应模型">适应</button>
+              <button class="btn tiny" id="btn-view-iso" title="等轴测视图">等轴测</button>
+              <button class="btn tiny" id="btn-view-top" title="俯视图">俯视</button>
+              <button class="btn tiny" id="btn-view-front" title="主视图">主视</button>
+            </div>
+          </div>
+          <div id="pick-mode-bar" class="pick-mode-bar hidden">
+            <span class="pm-dot"></span>
+            <span id="pick-mode-text"></span>
+            <button id="pick-mode-cancel" class="btn tiny" type="button">取消 (Esc)</button>
+          </div>
+        </div>
+        <div id="hud-legend" class="hud hud-box">
+          <div class="legend-item"><span class="dot" style="background:#ff9f43"></span>转动副</div>
+          <div class="legend-item"><span class="dot" style="background:#22d3ee"></span>移动副</div>
+          <div class="legend-item"><span class="dot" style="background:#f472b6"></span>球副</div>
+          <div class="legend-item"><span class="dot" style="background:#ff4d6d"></span>约束力线</div>
+          <div class="legend-item"><span class="dot" style="background:#a78bfa"></span>转轴</div>
+          <div class="legend-item"><span class="dot" style="background:#fbbf24"></span>趋势箭头</div>
+          <div class="legend-item"><span class="dot" style="background:#fb7185"></span>外载力</div>
+          <div class="legend-item"><span class="dot" style="background:#c084fc"></span>外载力矩</div>
+        </div>
+        <div id="hud-bottom" class="hud">
+          <span id="hud-hint-text">左键旋转 · 右键平移 · 滚轮缩放</span>
+          <button id="btn-mouse-nav" class="hud-nav-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mouse-nav-pop" title="鼠标键位方案：切换 UG(NX) / SolidWorks / Creo / FreeCAD / Fusion 360 键位，或自定义">
+            <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mouse"/></svg>
+            <span class="hud-nav-k">键位</span><span id="btn-mouse-nav-label">默认</span>
+            <svg class="hud-nav-caret" width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15 17.5 9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <!-- 鼠标键位方案弹层：预设（各 CAD 原生导航键位）+ 自定义编辑 -->
+        <div id="mouse-nav-pop" class="mouse-nav-pop hidden" role="dialog" aria-modal="false" aria-labelledby="mn-title">
+          <div class="mn-head">
+            <div class="mn-title" id="mn-title">
+              <span class="mn-title-ico"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mouse"/></svg></span>
+              鼠标键位方案
+              <span class="mn-cur" id="mn-cur-badge">本软件默认</span>
+            </div>
+            <button class="mn-close" id="mn-close" type="button" aria-label="关闭键位设置" title="关闭 (Esc)">×</button>
+          </div>
+          <p class="mn-sub">按熟悉的 CAD 习惯切换导航：<b>旋转</b> / <b>平移</b> / <b>缩放</b> 对应不同的鼠标键与修饰键（Ctrl / Shift / Alt），滚轮缩放始终生效。选择即生效并记忆在本机。</p>
+          <div class="mn-sec-label">选择方案<span class="mn-sec-sub">预设取自各软件原生默认导航方式</span></div>
+          <div id="mn-presets" class="mn-presets" role="radiogroup" aria-label="鼠标键位预设"></div>
+          <div id="mn-detail" class="mn-detail" aria-live="polite"></div>
+          <div class="mn-sec-label">自定义键位<span class="mn-sec-sub" id="mn-edit-sub">修改任意一项即切到「自定义」</span></div>
+          <div id="mn-rows" class="mn-rows"></div>
+          <div id="mn-conflict" class="mn-conflict hidden" role="alert"></div>
+          <div class="mn-foot">
+            <span class="mn-note">左键单击（位移 ≤ 5px）始终用于 3D 拾取；<b>右键短按</b>（位移 ≤ 4px）弹出零件显隐菜单，<b>右键拖动</b>仍按上方键位导航（不弹菜单），浏览器原生右键菜单始终屏蔽。和弦手势（如 中键+左键）可用，但松开任一键即结束本次拖动。</span>
+            <button id="mn-reset" class="btn tiny" type="button" title="恢复本软件默认键位：左键旋转 · 右键平移 · 滚轮缩放">恢复默认</button>
+          </div>
+        </div>
+        <div id="pick-tip" class="pick-tip hidden"></div>
+        <!-- 3D 视口 / 模型树 右键显隐菜单（内容由 app.js 动态渲染） -->
+        <div id="vp-ctx-menu" class="ctx-menu hidden" role="menu" aria-label="零件显隐菜单"></div>
+        <div id="toast"></div>
+      </section>
+
+      <div class="panel-resizer" id="resizer-right" role="separator" aria-orientation="vertical" title="拖动调整右栏宽度（双击复位）"></div>
+
+      <!-- ======================= 右栏分析 ======================= -->
+      <aside id="right-panel" class="panel">
+        <!-- 第二步：CAD 风格模型导航 / 模型树 / 特征面库 -->
+        <div id="step-nav-panel" class="hidden">
+          <section class="card tree-card">
+            <h2><svg class="h-ico" width="14" height="14"><use href="#i-cube"/></svg>模型导航 <span id="tree-counts" class="badge gray">—</span></h2>
+            <div class="tree-nav-tabs" id="tree-nav-tabs">
+              <button class="tree-tab active" data-tree-tab="structure">模型树</button>
+              <button class="tree-tab" data-tree-tab="features">特征面 <span id="tree-tab-feat-n"></span></button>
+              <button class="tree-tab" data-tree-tab="joints">运动副 <span id="tree-tab-joint-n"></span></button>
+            </div>
+            <div class="tree-toolbar" id="tree-toolbar">
+              <button class="btn tiny" data-tree-act="add-link">+ Link</button>
+              <button class="btn tiny" data-tree-act="add-joint">+ 运动副</button>
+              <button class="btn tiny" data-tree-act="detect">重识别面</button>
+              <button class="btn tiny" data-tree-act="collapse">折叠</button>
+              <button class="btn tiny" data-tree-act="expand">展开</button>
+              <button class="btn tiny" data-tree-act="show-all">全部显示</button>
+              <button class="btn tiny" data-tree-act="fit">适应视图</button>
+            </div>
+            <input id="tree-search" class="tree-search" type="search" placeholder="筛选 Link / 运动副 / 特征面…" autocomplete="off">
+            <div id="tree-body" class="tree-body"></div>
+          </section>
+          <section class="card tree-props-card">
+            <h2><svg class="h-ico" width="14" height="14"><use href="#i-linknode"/></svg>当前选择 · 属性</h2>
+            <div id="tree-props" class="tree-props"></div>
+          </section>
+        </div>
+        <div id="right-empty" class="empty-box">
+          <div class="empty-icon"><svg class="ic" width="34" height="34"><use href="#i-linknode"/></svg></div>
+          <h3>螺旋理论分析结果</h3>
+          <p>加载模型并完成「运动学建模与计算」后这里将显示：平台自由度、允许运动/约束螺旋、支链螺旋系、驱动完备性、连杆位姿与运动趋势。</p>
+        </div>
+        <div id="right-content" class="hidden">
+          <section class="card hero-card" id="dof-card"></section>
+          <section class="card" id="platform-card"></section>
+          <section class="card" id="constraints-card"></section>
+          <section class="card" id="limbs-card"></section>
+          <section class="card" id="drivers-analysis-card"></section>
+          <section class="card" id="poses-card"></section>
+          <section class="card" id="trend-table-card"></section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/vendor/OrbitControls.js"></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/ui.js"></script>
+</body>
+</html>

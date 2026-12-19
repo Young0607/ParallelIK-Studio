@@ -1,0 +1,34 @@
+# ---- Python ----
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---- 运行时产物 / 本地配置 ----
+outputs/
+.publish/
+.run/
+config.txt
+*.log
+*.tmp
+
+# ---- 构建产物与二进制（发布走 GitHub Releases，不入库）----
+dist/
+releases/
+releases-beta/
+tools/
+*.exe
+*.zip
+
+# ---- 本地测试抓拍 / 录制 ----
+/*.webm
+/*.png
+/*.jpg
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

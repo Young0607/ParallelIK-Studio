@@ -1,0 +1,62 @@
+ParallelIK Studio 桌面端 v{{VERSION}}（Windows x64 · {{CHANNEL_LABEL}}）
+==============================================
+
+本地桌面软件模式：一个软件搞定全部 —— 本机计算服务（仅 127.0.0.1:{{PORT}}）+ 独立应用窗口 + 本地版本管理与稳定更新。
+v2.2.0 起已删除网页模式（无公网隧道、无公网分享、无 8762 桥接配对、无普通浏览器打开入口、无浏览器扩展），模型与计算数据均不出本机。
+
+【双通道工作流（v2.3.0 起，参考主流软件 Beta / Stable 模式）】
+- 发布版（Stable，本说明对应版本）：
+    运行区 D:\ParallelIK\Release（冻结快照，日常不要手改）
+    exe ParallelIK-Studio.exe · 端口 127.0.0.1:8760 · 更新源 <发布版运行区>\releases
+    配置/日志 %APPDATA%\ParallelIK\ComputeRunner · 版本库 %LOCALAPPDATA%\ParallelIK\versions
+    桌面快捷方式「ParallelIK Studio」
+- 内测版（Beta，开发工作区，所有新改动都在这里）：
+    工作区 D:\ParallelIK
+    exe ParallelIK-Studio-Beta.exe · 端口 127.0.0.1:8761 · 更新源 <工作区>\releases-beta
+    配置/日志 %APPDATA%\ParallelIK\Beta\ComputeRunner · 版本库 %LOCALAPPDATA%\ParallelIK\Beta\versions
+    桌面快捷方式「ParallelIK Studio 内测版」
+- 两通道可同时运行（端口 / 单实例 / 配置 / 日志 / 应用窗口 Profile / 版本库全部隔离）。
+- 开发流程：
+    1) 改代码（只在内测工作区）→ 构建内测版：pwsh -File scripts\beta.ps1 -Restart
+       （自动递增 BETA_VERSION 的 beta.N、跑 unittest、编译内测 exe、打包 releases-beta 并重启内测版）
+    2) 自测通过 → 同步发布：pwsh -File scripts\promote.ps1（或内测版主面板「同步到发布版…」按钮）
+       （跑 unittest、编译发布版 exe、打包 + SHA-256、折叠 CHANGELOG、原子更新冻结发布快照、快捷方式；
+         如发布版正在运行会自动重启并验证 8760）
+    3) 常用：scripts\beta.ps1 -Status / scripts\promote.ps1 -Status 查看双通道状态；scripts\promote.ps1 -DryRun 只校验不改文件。
+
+【使用方法（{{CHANNEL_LABEL}}）】
+1. 双击桌面「{{CHANNEL_SHORTCUT}}」或本通道运行区（{{CHANNEL_RUNTIME_DIR}}）里的 {{CHANNEL_EXE}}；首次也可点「更改目录…」选择运行区目录
+   （里面要有 .venv 与 par_ik）。
+2. 启动后软件会自动：
+   - 拉起（或复用）本机计算服务 127.0.0.1:{{PORT}} —— 挂了自动重启（前 3 次间隔 8 秒，之后 30 秒），只监听本机回环地址；
+   - 清理本通道上次异常退出遗留的应用窗口（不会误杀另一通道的工作台）。
+3. 点大按钮「▶ 打开 ParallelIK Studio 桌面工作台」：用 Edge / Chrome 的 --app 独立窗口直连 http://127.0.0.1:{{PORT}}/
+   （无地址栏与标签页、独立 Profile、不经过任何网络/公网域名，稳定且计算最快）。
+4. 关闭主面板 = 最小化到系统托盘继续后台守护；双击托盘图标 = 打开桌面工作台；右键托盘 = 显示主面板 / 重启本机计算服务 / 退出。
+   退出时会停止由本软件启动的本机计算服务。
+
+【版本管理与稳定更新（本地软件管理 · 双周发布节奏）】
+- 主面板「版本与更新」卡片显示：当前版本、最新版本、发布节奏（默认每 14 天）与下次计划发布日期、已安装版本。
+- 「检查更新」：读取本地发布目录（发布版 <运行区>\releases\manifest.json；内测版 <工作区>\releases-beta\manifest.json），
+  或在 config.txt 设置 feedUrl 后从静态更新源检查。
+- 「下载并安装更新」：强制校验文件大小与 SHA-256（不符立即中止）→ 版本库同卷临时目录组装 → 原子改名落位（失败回滚）。
+- 「切换并重启」：下拉选择已安装的任意版本（回滚）；等待旧进程完全退出（单实例锁释放）后再启动新版本。
+- 发布版配置：%APPDATA%\ParallelIK\ComputeRunner\config.txt（内测版在 %APPDATA%\ParallelIK\Beta\ComputeRunner\config.txt）：
+    studioDir=<对应运行区>      计算服务目录
+    releaseDir=...              本地发布目录（留空 = 自动探测）
+    feedUrl=https://...         静态更新源（可选）
+    versionsDir=...             本地版本库目录（可选）
+
+【启动参数】
+- --minimized ：启动后只驻留托盘（开机自启项用这个）；之后双击桌面快捷方式即可打开应用窗口。
+- --open      ：启动后直接弹出桌面工作台窗口（桌面快捷方式用这个）。
+- 软件同通道已在运行时再次启动 = 唤醒已有实例并打开桌面工作台（单实例，不会重复占端口）。
+
+【排查】
+- 发布版日志：%APPDATA%\ParallelIK\ComputeRunner\studio.log；内测版日志：%APPDATA%\ParallelIK\Beta\ComputeRunner\studio.log。
+- 本机计算服务离线：主面板「重启」按钮；或等软件自动重启（看日志）。
+- 双击没打开应用窗口：确认 Edge 或 Chrome 已安装；主面板点「置前 / 还原已有窗口」可找回本窗口。
+- 检查更新提示「未找到发布清单」：确认对应通道发布目录内有 manifest.json，或在 config.txt 设置 feedUrl。
+- 只想使用本机：无需任何网络连接；软件不会开启端口转发、隧道或对外服务。
+
+打包日期：{{DATE}}

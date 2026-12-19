@@ -1,0 +1,281 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI"]
+)
+{
+    custom string parIK:base = "/World/Bodies/base"
+    custom string parIK:drivers = '["/World/Joints/R_base_crank"]'
+    custom string parIK:ee = "/World/Bodies/coupler"
+    custom string parIK:physics:collisionApproximation = "convexHull"
+    custom float parIK:physics:rlFps = 60
+    custom bool parIK:physics:selfCollision = 0
+    custom int parIK:rl:actionDim = 1
+    custom string parIK:rl:actionSpace = "driver_position_targets"
+    custom string parIK:rl:articulationRoot = "/World"
+    custom string parIK:rl:base = "/World/Bodies/base"
+    custom string parIK:rl:controlMode = "UsdPhysics.DriveAPI position drive"
+    custom string parIK:rl:driverJointPaths = '["/World/Joints/R_base_crank"]'
+    custom string parIK:rl:driverLimits = '[{"joint_path": "/World/Joints/R_base_crank", "type": "revolute", "lower": null, "upper": null, "unit": "rad"}]'
+    custom string parIK:rl:driverOrder = '["R_base_crank"]'
+    custom double parIK:rl:dt = 0.016666666666666666
+    custom string parIK:rl:ee = "/World/Bodies/coupler"
+    custom float parIK:rl:eeMassKg = 0.012117601
+    custom double3 parIK:rl:gravity = (0, 0, -9.81)
+    custom string parIK:rl:jointLimits = '[{"joint_path": "/World/Joints/R_base_crank", "type": "revolute", "lower": null, "upper": null, "unit": "rad", "is_driver": true}, {"joint_path": "/World/Joints/R_crank_coupler", "type": "revolute", "lower": null, "upper": null, "unit": "rad", "is_driver": false}, {"joint_path": "/World/Joints/R_coupler_rocker", "type": "revolute", "lower": null, "upper": null, "unit": "rad", "is_driver": false}, {"joint_path": "/World/Joints/R_rocker_base", "type": "revolute", "lower": null, "upper": null, "unit": "rad", "is_driver": false}]'
+    custom string parIK:rl:jointOrder = '["/World/Joints/R_base_crank", "/World/Joints/R_crank_coupler", "/World/Joints/R_coupler_rocker", "/World/Joints/R_rocker_base"]'
+    custom string parIK:rl:linkMassesKg = '{"/World/Bodies/base": 0.053913598468887776, "/World/Bodies/crank": 0.008553600019372254, "/World/Bodies/coupler": 0.012117600615224988, "/World/Bodies/rocker": 0.010335600317298622}'
+    custom string parIK:rl:massSource = "CAD B-rep / mesh volume × material density; see parIK:massSource on links"
+    custom string parIK:rl:obsSpace = "joint_positions[jointOrder]+joint_velocities[jointOrder]+ee_pose[7]"
+    custom bool parIK:rl:ready = 1
+    custom string parIK:rl:units = "SI (m, kg, s, rad)"
+    custom string parIK:rl:version = "1.0"
+    custom bool physxArticulation:enabledSelfCollisions = 0
+
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def "Looks"
+    {
+        def Material "PhysicsMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:restitution = 0.02
+            float physics:staticFriction = 0.6
+        }
+    }
+
+    def Scope "Bodies"
+    {
+        def Xform "base" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "机架 · base"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0000199679994329214
+            point3f physics:centerOfMass = (0.04, 0, -0.006)
+            float3 physics:diagonalInertia = (0.0000028753918, 0.000048881662, 0.000051181978)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.053913597
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 3, 0, 4, 3, 4, 7]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(-0.012, -0.012, -0.01), (0.092, -0.012, -0.01), (0.092, 0.012, -0.01), (-0.012, 0.012, -0.01), (-0.012, -0.012, -0.002), (0.092, -0.012, -0.002), (0.092, 0.012, -0.002), (-0.012, 0.012, -0.002)]
+                color3f[] primvars:displayColor = [(0.24, 0.28, 0.34)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "crank" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "曲柄 · crank"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.000003168000007174909
+            point3f physics:centerOfMass = (0.02, 0, 0.003)
+            float3 physics:diagonalInertia = (1.119096e-7, 0.000001667952, 0.00000172854)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.0085536
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 3, 0, 4, 3, 4, 7]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(-0.004, -0.0055, 0), (0.044, -0.0055, 0), (0.044, 0.0055, 0), (-0.004, 0.0055, 0), (-0.004, -0.0055, 0.006), (0.044, -0.0055, 0.006), (0.044, 0.0055, 0.006), (-0.004, 0.0055, 0.006)]
+                color3f[] primvars:displayColor = [(0.22, 0.52, 0.92)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "coupler" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "连杆 · coupler（动平台）"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0000044880002278611065
+            point3f physics:centerOfMass = (0.030000001, 0, 0.011)
+            float3 physics:diagonalInertia = (1.5853861e-7, 0.0000047056687, 0.000004791502)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.012117601
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0.5624999999999997, 0.8267972847076848, 0, 0), (-0.8267972847076848, 0.5624999999999997, 0, 0), (0, 0, 1, 0), (0.04, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 3, 0, 4, 3, 4, 7]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(-0.004, -0.0055, 0.008), (0.064, -0.0055, 0.008), (0.064, 0.0055, 0.008), (-0.004, 0.0055, 0.008), (-0.004, -0.0055, 0.014), (0.064, -0.0055, 0.014), (0.064, 0.0055, 0.014), (-0.004, 0.0055, 0.014)]
+                color3f[] primvars:displayColor = [(0.24, 0.78, 0.62)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "rocker" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "摇杆 · rocker"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.000003828000117518008
+            point3f physics:centerOfMass = (0.025, 0, 0.003)
+            float3 physics:diagonalInertia = (1.352241e-7, 0.0000029284201, 0.0000030016308)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.0103356
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0.12500000000000033, -0.9921567416492214, 0, 0), (0.9921567416492214, 0.12500000000000033, 0, 0), (0, 0, 1, 0), (0.07374999999999998, 0.04960783708246108, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 3, 0, 4, 3, 4, 7]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(-0.004, -0.0055, 0), (0.054, -0.0055, 0), (0.054, 0.0055, 0), (-0.004, 0.0055, 0), (-0.004, -0.0055, 0.006), (0.054, -0.0055, 0.006), (0.054, 0.0055, 0.006), (-0.004, 0.0055, 0.006)]
+                color3f[] primvars:displayColor = [(0.92, 0.55, 0.22)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+    }
+
+    def Scope "Joints"
+    {
+        def PhysicsRevoluteJoint "R_base_crank" (
+            prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 2
+            float drive:angular:physics:maxForce = 100
+            float drive:angular:physics:stiffness = 20
+            float drive:angular:physics:targetPosition = 0
+            float drive:angular:physics:targetVelocity = 0
+            uniform token drive:angular:physics:type = "force"
+            custom string parIK:displayName = "驱动曲柄 R1（机架–曲柄）"
+            custom string parIK:driveInstance = "angular"
+            custom bool parIK:isDriver = 1
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/base>
+            rel physics:body1 = </World/Bodies/crank>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsRevoluteJoint "R_crank_coupler"
+        {
+            custom string parIK:displayName = "肘部 R2（曲柄–连杆）"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/crank>
+            rel physics:body1 = </World/Bodies/coupler>
+            point3f physics:localPos0 = (0.04, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (0.8838835, 0, 0, -0.4677072)
+        }
+
+        def PhysicsRevoluteJoint "R_coupler_rocker"
+        {
+            custom string parIK:displayName = "肘部 R3（连杆–摇杆）"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/coupler>
+            rel physics:body1 = </World/Bodies/rocker>
+            point3f physics:localPos0 = (0.06, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.8838835, 0, 0, -0.4677072)
+            quatf physics:localRot1 = (0.75, 0, 0, 0.6614378)
+        }
+
+        def PhysicsRevoluteJoint "R_rocker_base"
+        {
+            custom string parIK:displayName = "支座 R4（摇杆–机架）"
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/rocker>
+            rel physics:body1 = </World/Bodies/base>
+            point3f physics:localPos0 = (0.05, 1.3877788e-17, 0)
+            point3f physics:localPos1 = (0.08, 0, 0)
+            quatf physics:localRot0 = (0.75, 0, 0, 0.6614378)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsFixedJoint "WorldFix_base"
+        {
+            custom bool parIK:autoWorldAnchor = 1
+            custom string parIK:displayName = "世界锚定 · 静平台固定副"
+            rel physics:body1 = </World/Bodies/base>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+    }
+}
+

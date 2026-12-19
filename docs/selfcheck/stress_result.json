@@ -1,0 +1,75 @@
+{
+  "base": "http://127.0.0.1:8760",
+  "ts": "2026-12-19 04:23:31",
+  "scenarios": {
+    "A_single_session_ik_3rrs": {
+      "requests": 40,
+      "fails": 0,
+      "avg_ms": 35.68,
+      "p50_ms": 34.76,
+      "p95_ms": 51.28,
+      "max_ms": 56.62
+    },
+    "G_single_session_ik_fivebar": {
+      "requests": 20,
+      "fails": 0,
+      "avg_ms": 27.53,
+      "p50_ms": 25.27,
+      "p95_ms": 60.87,
+      "max_ms": 67.6
+    },
+    "B_8_sessions_concurrent": {
+      "sessions": 8,
+      "steps_per_session": 15,
+      "requests": 120,
+      "wall_ms": 3663.5,
+      "throughput_rps": 32.76,
+      "avg_ms": 237.37,
+      "p50_ms": 228.38,
+      "p95_ms": 338.67,
+      "max_ms": 740.66,
+      "errors": []
+    },
+    "C_same_session_20_concurrent": {
+      "responses": 20,
+      "status_200": 20,
+      "ik_ok": 20,
+      "wall_ms": 1081.4,
+      "state_after": {
+        "http": 200,
+        "stage": "ready",
+        "q_finite": true
+      },
+      "lat_p50_ms": 575.4,
+      "lat_p95_ms": 1057.6
+    },
+    "D_malformed_payloads": {
+      "total": 23,
+      "status_counts": {
+        "400": 22,
+        "404": 1
+      },
+      "http_5xx": [],
+      "not_400": [
+        {
+          "m": "POST",
+          "p": "/api/nonexistent_route",
+          "st": 404
+        }
+      ]
+    },
+    "E_concurrent_upload_same_name": {
+      "status_200": 6,
+      "unique_names": 6,
+      "names_sample": [
+        "1797625421_3ebcd75e_stress_tiny.urdf",
+        "1797625421_d7250dc6_stress_tiny.urdf"
+      ]
+    },
+    "F_session_cap": {
+      "opened": 22,
+      "health_sessions": 16,
+      "http": 200
+    }
+  }
+}

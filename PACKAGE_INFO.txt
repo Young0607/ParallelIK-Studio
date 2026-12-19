@@ -1,0 +1,41 @@
+ParallelIK Studio 双通道本地运行包（v2.3.0 双通道工作流 · 内测版 Beta / 发布版 Stable）
+====================================================================================
+打包时间：2026-12-19
+
+【双通道结构（v2.3.0 起）】
+- 内测版工作区（开发用，所有新改动都在这里）：
+    D:\ParallelIK
+    exe ParallelIK-Studio-Beta.exe · 版本 BETA_VERSION（2.3.0-beta.1）· 端口 127.0.0.1:8761
+    配置/日志 %APPDATA%\ParallelIK\Beta\ComputeRunner · 版本库 %LOCALAPPDATA%\ParallelIK\Beta\versions
+    更新源 releases-beta\ · 桌面快捷方式「ParallelIK Studio 内测版」
+- 发布版冻结运行区（稳定使用，不手改）：
+    D:\ParallelIK\Release
+    exe ParallelIK-Studio.exe · 版本 VERSION（2.3.0）· 端口 127.0.0.1:8760
+    配置/日志 %APPDATA%\ParallelIK\ComputeRunner · 版本库 %LOCALAPPDATA%\ParallelIK\versions
+    更新源 releases\ · 桌面快捷方式「ParallelIK Studio」
+- 两通道可同时运行：端口 / 单实例 Mutex / 唤醒事件 / 配置 / 日志 / 应用窗口 Profile / 版本库 / 孤儿清理范围全部隔离。
+
+【包含内容】
+- ParallelIK-Studio.exe / ParallelIK-Studio-Beta.exe：发布版 / 内测版桌面端一体化软件（本机计算服务守护 + Edge/Chrome --app 桌面工作台 + 本地版本管理与稳定更新）
+- README.md：完整设计说明、数学模型、操作流程、双通道工作流（§11.9）与验证记录
+- requirements.txt、run_server.bat：后端依赖与命令行启动入口（开发/排查用）
+- par_ik/：Python 后端（运动学、螺旋理论、STEP/URDF/USD 解析与服务器，仅监听 127.0.0.1:本通道端口）
+- web/：桌面工作台的前端页面、样式、交互脚本与 Three.js 本地资源
+- scripts/：双通道构建与发布脚本（beta.ps1 内测构建 / promote.ps1 同步发布 / channel-lib.ps1 公共库 / release.ps1 兼容入口）
+- tests/：核心与服务端自动化测试（72 条）
+- samples/：内置示例模型
+- docs/：设计与分析报告、发布指南（§12 双通道）与自查报告（§15）
+
+【标准工作流】
+1. 改代码（只在内测工作区 D:\ParallelIK）→
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\beta.ps1 -Restart
+   （自动递增 BETA_VERSION、跑 unittest、编译内测 exe、打包 releases-beta 并重启内测版等待 8761 就绪）
+2. 在内测版（端口 8761，快捷方式「ParallelIK Studio 内测版」）自测。
+3. 自测通过 → powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\promote.ps1
+   （或内测版主面板「同步到发布版…」按钮）：跑测试→稳定版编译打包→冻结快照原子替换→自动重启发布版验证 8760。
+4. 查看双通道状态：scripts\beta.ps1 -Status（或 promote.ps1 -Status）；只校验不改文件：promote.ps1 -DryRun。
+
+【已删除（v2.2.0 起不再提供网页模式）】
+- 公网隧道 / 公网分享（tunnelmole / keepalive / 看门狗 / 公网页面 bat / .publish）
+- 8762 桥接与配对服务、web/local_compute.js、「连接计算电脑 / 云端计算」界面
+- 浏览器扩展 extension/、v1 运行器 ComputeRunner、cloudflared 等

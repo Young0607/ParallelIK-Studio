@@ -1,0 +1,869 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI"]
+)
+{
+    custom string parIK:base = "/World/Bodies/base"
+    custom string parIK:drivers = '["/World/Joints/P_1", "/World/Joints/P_2", "/World/Joints/P_3", "/World/Joints/P_4", "/World/Joints/P_5", "/World/Joints/P_6"]'
+    custom string parIK:ee = "/World/Bodies/platform"
+    custom string parIK:physics:collisionApproximation = "convexHull"
+    custom float parIK:physics:rlFps = 60
+    custom bool parIK:physics:selfCollision = 0
+    custom int parIK:rl:actionDim = 6
+    custom string parIK:rl:actionSpace = "driver_position_targets"
+    custom string parIK:rl:articulationRoot = "/World"
+    custom string parIK:rl:base = "/World/Bodies/base"
+    custom string parIK:rl:controlMode = "UsdPhysics.DriveAPI position drive"
+    custom string parIK:rl:driverJointPaths = '["/World/Joints/P_1", "/World/Joints/P_2", "/World/Joints/P_3", "/World/Joints/P_4", "/World/Joints/P_5", "/World/Joints/P_6"]'
+    custom string parIK:rl:driverLimits = '[{"joint_path": "/World/Joints/P_1", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m"}, {"joint_path": "/World/Joints/P_2", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m"}, {"joint_path": "/World/Joints/P_3", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m"}, {"joint_path": "/World/Joints/P_4", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m"}, {"joint_path": "/World/Joints/P_5", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m"}, {"joint_path": "/World/Joints/P_6", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m"}]'
+    custom string parIK:rl:driverOrder = '["P_1", "P_2", "P_3", "P_4", "P_5", "P_6"]'
+    custom double parIK:rl:dt = 0.016666666666666666
+    custom string parIK:rl:ee = "/World/Bodies/platform"
+    custom float parIK:rl:eeMassKg = 23.922512
+    custom double3 parIK:rl:gravity = (0, 0, -9.81)
+    custom string parIK:rl:jointLimits = '[{"joint_path": "/World/Joints/P_1", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m", "is_driver": true}, {"joint_path": "/World/Joints/P_2", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m", "is_driver": true}, {"joint_path": "/World/Joints/P_3", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m", "is_driver": true}, {"joint_path": "/World/Joints/P_4", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m", "is_driver": true}, {"joint_path": "/World/Joints/P_5", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m", "is_driver": true}, {"joint_path": "/World/Joints/P_6", "type": "prismatic", "lower": -0.1, "upper": 0.25, "unit": "m", "is_driver": true}]'
+    custom string parIK:rl:jointOrder = '["/World/Joints/P_1", "/World/Joints/P_2", "/World/Joints/P_3", "/World/Joints/P_4", "/World/Joints/P_5", "/World/Joints/P_6"]'
+    custom string parIK:rl:linkMassesKg = '{"/World/Bodies/cyl_1": 2.68080013867893, "/World/Bodies/rod_1": 1.0600159336451198, "/World/Bodies/cyl_2": 2.343563589675054, "/World/Bodies/rod_2": 0.92666911533905, "/World/Bodies/cyl_3": 2.68080013867893, "/World/Bodies/rod_3": 1.0600159336451198, "/World/Bodies/cyl_4": 2.343563589675054, "/World/Bodies/rod_4": 0.92666911533905, "/World/Bodies/cyl_5": 2.68080013867893, "/World/Bodies/rod_5": 1.0600159336451198, "/World/Bodies/cyl_6": 2.3435635896750537, "/World/Bodies/rod_6": 0.92666911533905, "/World/Bodies/base": 63.46866495130573, "/World/Bodies/platform": 23.922512795764487}'
+    custom string parIK:rl:massSource = "CAD B-rep / mesh volume × material density; see parIK:massSource on links"
+    custom string parIK:rl:obsSpace = "joint_positions[jointOrder]+joint_velocities[jointOrder]+ee_pose[7]"
+    custom bool parIK:rl:ready = 1
+    custom string parIK:rl:units = "SI (m, kg, s, rad)"
+    custom string parIK:rl:version = "1.0"
+    custom bool physxArticulation:enabledSelfCollisions = 0
+
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def "Looks"
+    {
+        def Material "PhysicsMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:restitution = 0.02
+            float physics:staticFriction = 0.6
+        }
+    }
+
+    def Scope "Bodies"
+    {
+        def Xform "cyl_1" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "缸筒缸体 1"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0009928889402514556
+            point3f physics:centerOfMass = (-3.1991228e-19, -1.4129459e-18, 0.18017666)
+            float3 physics:diagonalInertia = (0.0011757505, 0.029597376, 0.029597376)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 2.6808002
+            quatf physics:principalAxes = (-0.5, -0.5, -0.5, 0.5)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9802530524544588, 0.19774719505903446, 0), (0.7926679439193177, 0.12055729238874734, 0.5976148173653457, 0), (-0.6096536153281809, 0.15674786252325712, 0.7770151716097111, 0), (0.3547605620689367, 0.13617982082721408, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 17, 0, 17, 16, 1, 2, 18, 1, 18, 17, 2, 3, 19, 2, 19, 18, 3, 4, 20, 3, 20, 19, 4, 5, 21, 4, 21, 20, 5, 6, 22, 5, 22, 21, 6, 7, 23, 6, 23, 22, 7, 8, 24, 7, 24, 23, 8, 9, 25, 8, 25, 24, 9, 10, 26, 9, 26, 25, 10, 11, 27, 10, 27, 26, 11, 12, 28, 11, 28, 27, 12, 13, 29, 12, 29, 28, 13, 14, 30, 13, 30, 29, 14, 15, 31, 14, 31, 30, 15, 0, 16, 15, 16, 31, 32, 1, 0, 33, 16, 17, 32, 2, 1, 33, 17, 18, 32, 3, 2, 33, 18, 19, 32, 4, 3, 33, 19, 20, 32, 5, 4, 33, 20, 21, 32, 6, 5, 33, 21, 22, 32, 7, 6, 33, 22, 23, 32, 8, 7, 33, 23, 24, 32, 9, 8, 33, 24, 25, 32, 10, 9, 33, 25, 26, 32, 11, 10, 33, 26, 27, 32, 12, 11, 33, 27, 28, 32, 13, 12, 33, 28, 29, 32, 14, 13, 33, 29, 30, 32, 15, 14, 33, 30, 31, 32, 0, 15, 33, 31, 16]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.03, 0, 0), (0.027716385, 0.011480503, 0), (0.021213204, 0.021213204, 0), (0.011480503, 0.027716385, 0), (1.8369702e-18, 0.03, 0), (-0.011480503, 0.027716385, 0), (-0.021213204, 0.021213204, 0), (-0.027716385, 0.011480503, 0), (-0.03, 3.6739405e-18, 0), (-0.027716385, -0.011480503, 0), (-0.021213204, -0.021213204, 0), (-0.011480503, -0.027716385, 0), (-5.5109105e-18, -0.03, 0), (0.011480503, -0.027716385, 0), (0.021213204, -0.021213204, 0), (0.027716385, -0.011480503, 0), (0.03, 0, 0.36035332), (0.027716385, 0.011480503, 0.36035332), (0.021213204, 0.021213204, 0.36035332), (0.011480503, 0.027716385, 0.36035332), (1.8369702e-18, 0.03, 0.36035332), (-0.011480503, 0.027716385, 0.36035332), (-0.021213204, 0.021213204, 0.36035332), (-0.027716385, 0.011480503, 0.36035332), (-0.03, 3.6739405e-18, 0.36035332), (-0.027716385, -0.011480503, 0.36035332), (-0.021213204, -0.021213204, 0.36035332), (-0.011480503, -0.027716385, 0.36035332), (-5.5109105e-18, -0.03, 0.36035332), (0.011480503, -0.027716385, 0.36035332), (0.021213204, -0.021213204, 0.36035332), (0.027716385, -0.011480503, 0.36035332), (0, 0, 0), (0, 0, 0.36035332)]
+                color3f[] primvars:displayColor = [(0.82, 0.48, 0.18)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "rod_1" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "活塞杆 1"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.000392598493942637
+            point3f physics:centerOfMass = (-2.5283254e-19, -8.0485025e-19, -0.19948131)
+            float3 physics:diagonalInertia = (0.00016605396, 0.014143358, 0.014143358)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 1.0600159
+            quatf physics:principalAxes = (0.70710677, -3.925231e-17, 0.70710677, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9802530524544588, 0.19774719505903446, 0), (0.7926679439193177, 0.12055729238874734, 0.5976148173653457, 0), (-0.6096536153281809, 0.15674786252325712, 0.7770151716097111, 0), (-0.03754427160965539, 0.23704520174283306, 0.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 15, 0, 15, 14, 1, 2, 16, 1, 16, 15, 2, 3, 17, 2, 17, 16, 3, 4, 18, 3, 18, 17, 4, 5, 19, 4, 19, 18, 5, 6, 20, 5, 20, 19, 6, 7, 21, 6, 21, 20, 7, 8, 22, 7, 22, 21, 8, 9, 23, 8, 23, 22, 9, 10, 24, 9, 24, 23, 10, 11, 25, 10, 25, 24, 11, 12, 26, 11, 26, 25, 12, 13, 27, 12, 27, 26, 13, 0, 14, 13, 14, 27, 28, 1, 0, 29, 14, 15, 28, 2, 1, 29, 15, 16, 28, 3, 2, 29, 16, 17, 28, 4, 3, 29, 17, 18, 28, 5, 4, 29, 18, 19, 28, 6, 5, 29, 19, 20, 28, 7, 6, 29, 20, 21, 28, 8, 7, 29, 21, 22, 28, 9, 8, 29, 22, 23, 28, 10, 9, 29, 23, 24, 28, 11, 10, 29, 24, 25, 28, 12, 11, 29, 25, 26, 28, 13, 12, 29, 26, 27, 28, 0, 13, 29, 27, 14]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.018, 0, -0.39896262), (0.01621744, 0.007809907, -0.39896262), (0.011222816, 0.014072967, -0.39896262), (0.0040053767, 0.017548703, -0.39896262), (-0.0040053767, 0.017548703, -0.39896262), (-0.011222816, 0.014072967, -0.39896262), (-0.01621744, 0.007809907, -0.39896262), (-0.018, 2.2043642e-18, -0.39896262), (-0.01621744, -0.007809907, -0.39896262), (-0.011222816, -0.014072967, -0.39896262), (-0.0040053767, -0.017548703, -0.39896262), (0.0040053767, -0.017548703, -0.39896262), (0.011222816, -0.014072967, -0.39896262), (0.01621744, -0.007809907, -0.39896262), (0.018, 0, 0), (0.01621744, 0.007809907, 0), (0.011222816, 0.014072967, 0), (0.0040053767, 0.017548703, 0), (-0.0040053767, 0.017548703, 0), (-0.011222816, 0.014072967, 0), (-0.01621744, 0.007809907, 0), (-0.018, 2.2043642e-18, 0), (-0.01621744, -0.007809907, 0), (-0.011222816, -0.014072967, 0), (-0.0040053767, -0.017548703, 0), (0.0040053767, -0.017548703, 0), (0.011222816, -0.014072967, 0), (0.01621744, -0.007809907, 0), (0, 0, -0.39896262), (0, 0, 0)]
+                color3f[] primvars:displayColor = [(0.72, 0.75, 0.8)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "cyl_2" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "缸筒缸体 2"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0008679865146944645
+            point3f physics:centerOfMass = (4.879298e-19, -1.9822148e-19, 0.15751098)
+            float3 physics:diagonalInertia = (0.0010278446, 0.019894967, 0.019894967)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 2.3435636
+            quatf physics:principalAxes = (0.70710677, 3.925231e-17, 0.70710677, 1.5700924e-16)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9999912090984817, -0.004193056851136446, 0), (0.888834715829017, -0.0019213758166528314, 0.4582239149718423, 0), (-0.45822794320856397, -0.0037269344947347747, 0.8888269021705638, 0), (0.29531546535364894, 0.23914174859893822, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 17, 0, 17, 16, 1, 2, 18, 1, 18, 17, 2, 3, 19, 2, 19, 18, 3, 4, 20, 3, 20, 19, 4, 5, 21, 4, 21, 20, 5, 6, 22, 5, 22, 21, 6, 7, 23, 6, 23, 22, 7, 8, 24, 7, 24, 23, 8, 9, 25, 8, 25, 24, 9, 10, 26, 9, 26, 25, 10, 11, 27, 10, 27, 26, 11, 12, 28, 11, 28, 27, 12, 13, 29, 12, 29, 28, 13, 14, 30, 13, 30, 29, 14, 15, 31, 14, 31, 30, 15, 0, 16, 15, 16, 31, 32, 1, 0, 33, 16, 17, 32, 2, 1, 33, 17, 18, 32, 3, 2, 33, 18, 19, 32, 4, 3, 33, 19, 20, 32, 5, 4, 33, 20, 21, 32, 6, 5, 33, 21, 22, 32, 7, 6, 33, 22, 23, 32, 8, 7, 33, 23, 24, 32, 9, 8, 33, 24, 25, 32, 10, 9, 33, 25, 26, 32, 11, 10, 33, 26, 27, 32, 12, 11, 33, 27, 28, 32, 13, 12, 33, 28, 29, 32, 14, 13, 33, 29, 30, 32, 15, 14, 33, 30, 31, 32, 0, 15, 33, 31, 16]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.03, 0, 0), (0.027716385, 0.011480503, 0), (0.021213204, 0.021213204, 0), (0.011480503, 0.027716385, 0), (1.8369702e-18, 0.03, 0), (-0.011480503, 0.027716385, 0), (-0.021213204, 0.021213204, 0), (-0.027716385, 0.011480503, 0), (-0.03, 3.6739405e-18, 0), (-0.027716385, -0.011480503, 0), (-0.021213204, -0.021213204, 0), (-0.011480503, -0.027716385, 0), (-5.5109105e-18, -0.03, 0), (0.011480503, -0.027716385, 0), (0.021213204, -0.021213204, 0), (0.027716385, -0.011480503, 0), (0.03, 0, 0.31502196), (0.027716385, 0.011480503, 0.31502196), (0.021213204, 0.021213204, 0.31502196), (0.011480503, 0.027716385, 0.31502196), (1.8369702e-18, 0.03, 0.31502196), (-0.011480503, 0.027716385, 0.31502196), (-0.021213204, 0.021213204, 0.31502196), (-0.027716385, 0.011480503, 0.31502196), (-0.03, 3.6739405e-18, 0.31502196), (-0.027716385, -0.011480503, 0.31502196), (-0.021213204, -0.021213204, 0.31502196), (-0.011480503, -0.027716385, 0.31502196), (-5.5109105e-18, -0.03, 0.31502196), (0.011480503, -0.027716385, 0.31502196), (0.021213204, -0.021213204, 0.31502196), (0.027716385, -0.011480503, 0.31502196), (0, 0, 0), (0, 0, 0.31502196)]
+                color3f[] primvars:displayColor = [(0.82, 0.48, 0.18)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "rod_2" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "活塞杆 2"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.00034321078345890744
+            point3f physics:centerOfMass = (-7.7123974e-20, -8.6764474e-20, -0.17438716)
+            float3 physics:diagonalInertia = (0.00014516487, 0.009466191, 0.009466191)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.9266691
+            quatf physics:principalAxes = (0, 0.70710677, -3.925231e-17, 0.70710677)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9999912090984817, -0.004193056851136446, 0), (0.888834715829017, -0.0019213758166528314, 0.4582239149718423, 0), (-0.45822794320856397, -0.0037269344947347747, 0.8888269021705638, 0), (0.03754427160965542, 0.23704520174283306, 0.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 15, 0, 15, 14, 1, 2, 16, 1, 16, 15, 2, 3, 17, 2, 17, 16, 3, 4, 18, 3, 18, 17, 4, 5, 19, 4, 19, 18, 5, 6, 20, 5, 20, 19, 6, 7, 21, 6, 21, 20, 7, 8, 22, 7, 22, 21, 8, 9, 23, 8, 23, 22, 9, 10, 24, 9, 24, 23, 10, 11, 25, 10, 25, 24, 11, 12, 26, 11, 26, 25, 12, 13, 27, 12, 27, 26, 13, 0, 14, 13, 14, 27, 28, 1, 0, 29, 14, 15, 28, 2, 1, 29, 15, 16, 28, 3, 2, 29, 16, 17, 28, 4, 3, 29, 17, 18, 28, 5, 4, 29, 18, 19, 28, 6, 5, 29, 19, 20, 28, 7, 6, 29, 20, 21, 28, 8, 7, 29, 21, 22, 28, 9, 8, 29, 22, 23, 28, 10, 9, 29, 23, 24, 28, 11, 10, 29, 24, 25, 28, 12, 11, 29, 25, 26, 28, 13, 12, 29, 26, 27, 28, 0, 13, 29, 27, 14]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.018, 0, -0.3487743), (0.01621744, 0.007809907, -0.3487743), (0.011222816, 0.014072967, -0.3487743), (0.0040053767, 0.017548703, -0.3487743), (-0.0040053767, 0.017548703, -0.3487743), (-0.011222816, 0.014072967, -0.3487743), (-0.01621744, 0.007809907, -0.3487743), (-0.018, 2.2043642e-18, -0.3487743), (-0.01621744, -0.007809907, -0.3487743), (-0.011222816, -0.014072967, -0.3487743), (-0.0040053767, -0.017548703, -0.3487743), (0.0040053767, -0.017548703, -0.3487743), (0.011222816, -0.014072967, -0.3487743), (0.01621744, -0.007809907, -0.3487743), (0.018, 0, 0), (0.01621744, 0.007809907, 0), (0.011222816, 0.014072967, 0), (0.0040053767, 0.017548703, 0), (-0.0040053767, 0.017548703, 0), (-0.011222816, 0.014072967, 0), (-0.01621744, 0.007809907, 0), (-0.018, 2.2043642e-18, 0), (-0.01621744, -0.007809907, 0), (-0.011222816, -0.014072967, 0), (-0.0040053767, -0.017548703, 0), (0.0040053767, -0.017548703, 0), (0.011222816, -0.014072967, 0), (0.01621744, -0.007809907, 0), (0, 0, -0.3487743), (0, 0, 0)]
+                color3f[] primvars:displayColor = [(0.72, 0.75, 0.8)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "cyl_3" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "缸筒缸体 3"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0009928889402514556
+            point3f physics:centerOfMass = (-3.1991228e-19, -1.4129459e-18, 0.18017666)
+            float3 physics:diagonalInertia = (0.0011757505, 0.029597376, 0.029597376)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 2.6808002
+            quatf physics:principalAxes = (-0.5, -0.5, -0.5, 0.5)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.7883656890180266, -0.6152069085918429, 0), (0.9856024715859291, 0.10401867762334117, -0.13329622166137792, 0), (0.16907917673003903, -0.6063494496448592, 0.777015171609711, 0), (-0.29531546535364894, 0.23914174859893822, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 17, 0, 17, 16, 1, 2, 18, 1, 18, 17, 2, 3, 19, 2, 19, 18, 3, 4, 20, 3, 20, 19, 4, 5, 21, 4, 21, 20, 5, 6, 22, 5, 22, 21, 6, 7, 23, 6, 23, 22, 7, 8, 24, 7, 24, 23, 8, 9, 25, 8, 25, 24, 9, 10, 26, 9, 26, 25, 10, 11, 27, 10, 27, 26, 11, 12, 28, 11, 28, 27, 12, 13, 29, 12, 29, 28, 13, 14, 30, 13, 30, 29, 14, 15, 31, 14, 31, 30, 15, 0, 16, 15, 16, 31, 32, 1, 0, 33, 16, 17, 32, 2, 1, 33, 17, 18, 32, 3, 2, 33, 18, 19, 32, 4, 3, 33, 19, 20, 32, 5, 4, 33, 20, 21, 32, 6, 5, 33, 21, 22, 32, 7, 6, 33, 22, 23, 32, 8, 7, 33, 23, 24, 32, 9, 8, 33, 24, 25, 32, 10, 9, 33, 25, 26, 32, 11, 10, 33, 26, 27, 32, 12, 11, 33, 27, 28, 32, 13, 12, 33, 28, 29, 32, 14, 13, 33, 29, 30, 32, 15, 14, 33, 30, 31, 32, 0, 15, 33, 31, 16]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.03, 0, 0), (0.027716385, 0.011480503, 0), (0.021213204, 0.021213204, 0), (0.011480503, 0.027716385, 0), (1.8369702e-18, 0.03, 0), (-0.011480503, 0.027716385, 0), (-0.021213204, 0.021213204, 0), (-0.027716385, 0.011480503, 0), (-0.03, 3.6739405e-18, 0), (-0.027716385, -0.011480503, 0), (-0.021213204, -0.021213204, 0), (-0.011480503, -0.027716385, 0), (-5.5109105e-18, -0.03, 0), (0.011480503, -0.027716385, 0), (0.021213204, -0.021213204, 0), (0.027716385, -0.011480503, 0), (0.03, 0, 0.36035332), (0.027716385, 0.011480503, 0.36035332), (0.021213204, 0.021213204, 0.36035332), (0.011480503, 0.027716385, 0.36035332), (1.8369702e-18, 0.03, 0.36035332), (-0.011480503, 0.027716385, 0.36035332), (-0.021213204, 0.021213204, 0.36035332), (-0.027716385, 0.011480503, 0.36035332), (-0.03, 3.6739405e-18, 0.36035332), (-0.027716385, -0.011480503, 0.36035332), (-0.021213204, -0.021213204, 0.36035332), (-0.011480503, -0.027716385, 0.36035332), (-5.5109105e-18, -0.03, 0.36035332), (0.011480503, -0.027716385, 0.36035332), (0.021213204, -0.021213204, 0.36035332), (0.027716385, -0.011480503, 0.36035332), (0, 0, 0), (0, 0, 0.36035332)]
+                color3f[] primvars:displayColor = [(0.82, 0.48, 0.18)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "rod_3" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "活塞杆 3"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.000392598493942637
+            point3f physics:centerOfMass = (-2.5283254e-19, -8.0485025e-19, -0.19948131)
+            float3 physics:diagonalInertia = (0.00016605396, 0.014143358, 0.014143358)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 1.0600159
+            quatf physics:principalAxes = (0.70710677, -3.925231e-17, 0.70710677, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.7883656890180266, -0.6152069085918429, 0), (0.9856024715859291, 0.10401867762334117, -0.13329622166137792, 0), (0.16907917673003903, -0.6063494496448592, 0.777015171609711, 0), (-0.186515030749673, -0.15103689385196103, 0.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 15, 0, 15, 14, 1, 2, 16, 1, 16, 15, 2, 3, 17, 2, 17, 16, 3, 4, 18, 3, 18, 17, 4, 5, 19, 4, 19, 18, 5, 6, 20, 5, 20, 19, 6, 7, 21, 6, 21, 20, 7, 8, 22, 7, 22, 21, 8, 9, 23, 8, 23, 22, 9, 10, 24, 9, 24, 23, 10, 11, 25, 10, 25, 24, 11, 12, 26, 11, 26, 25, 12, 13, 27, 12, 27, 26, 13, 0, 14, 13, 14, 27, 28, 1, 0, 29, 14, 15, 28, 2, 1, 29, 15, 16, 28, 3, 2, 29, 16, 17, 28, 4, 3, 29, 17, 18, 28, 5, 4, 29, 18, 19, 28, 6, 5, 29, 19, 20, 28, 7, 6, 29, 20, 21, 28, 8, 7, 29, 21, 22, 28, 9, 8, 29, 22, 23, 28, 10, 9, 29, 23, 24, 28, 11, 10, 29, 24, 25, 28, 12, 11, 29, 25, 26, 28, 13, 12, 29, 26, 27, 28, 0, 13, 29, 27, 14]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.018, 0, -0.39896262), (0.01621744, 0.007809907, -0.39896262), (0.011222816, 0.014072967, -0.39896262), (0.0040053767, 0.017548703, -0.39896262), (-0.0040053767, 0.017548703, -0.39896262), (-0.011222816, 0.014072967, -0.39896262), (-0.01621744, 0.007809907, -0.39896262), (-0.018, 2.2043642e-18, -0.39896262), (-0.01621744, -0.007809907, -0.39896262), (-0.011222816, -0.014072967, -0.39896262), (-0.0040053767, -0.017548703, -0.39896262), (0.0040053767, -0.017548703, -0.39896262), (0.011222816, -0.014072967, -0.39896262), (0.01621744, -0.007809907, -0.39896262), (0.018, 0, 0), (0.01621744, 0.007809907, 0), (0.011222816, 0.014072967, 0), (0.0040053767, 0.017548703, 0), (-0.0040053767, 0.017548703, 0), (-0.011222816, 0.014072967, 0), (-0.01621744, 0.007809907, 0), (-0.018, 2.2043642e-18, 0), (-0.01621744, -0.007809907, 0), (-0.011222816, -0.014072967, 0), (-0.0040053767, -0.017548703, 0), (0.0040053767, -0.017548703, 0), (0.011222816, -0.014072967, 0), (0.01621744, -0.007809907, 0), (0, 0, -0.39896262), (0, 0, 0)]
+                color3f[] primvars:displayColor = [(0.72, 0.75, 0.8)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "cyl_4" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "缸筒缸体 4"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0008679865146944645
+            point3f physics:centerOfMass = (4.879298e-19, -1.9822148e-19, 0.15751098)
+            float3 physics:diagonalInertia = (0.0010278446, 0.019894967, 0.019894967)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 2.3435636
+            quatf physics:principalAxes = (0.70710677, 3.925231e-17, 0.70710677, 1.5700924e-16)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9138346731129284, -0.40608643195333105, 0), (0.9726342502882093, 0.09435076790891307, -0.21232180236916706, 0), (0.2323415915549629, -0.394973572295142, 0.8888269021705638, 0), (-0.3547605620689367, 0.13617982082721408, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 17, 0, 17, 16, 1, 2, 18, 1, 18, 17, 2, 3, 19, 2, 19, 18, 3, 4, 20, 3, 20, 19, 4, 5, 21, 4, 21, 20, 5, 6, 22, 5, 22, 21, 6, 7, 23, 6, 23, 22, 7, 8, 24, 7, 24, 23, 8, 9, 25, 8, 25, 24, 9, 10, 26, 9, 26, 25, 10, 11, 27, 10, 27, 26, 11, 12, 28, 11, 28, 27, 12, 13, 29, 12, 29, 28, 13, 14, 30, 13, 30, 29, 14, 15, 31, 14, 31, 30, 15, 0, 16, 15, 16, 31, 32, 1, 0, 33, 16, 17, 32, 2, 1, 33, 17, 18, 32, 3, 2, 33, 18, 19, 32, 4, 3, 33, 19, 20, 32, 5, 4, 33, 20, 21, 32, 6, 5, 33, 21, 22, 32, 7, 6, 33, 22, 23, 32, 8, 7, 33, 23, 24, 32, 9, 8, 33, 24, 25, 32, 10, 9, 33, 25, 26, 32, 11, 10, 33, 26, 27, 32, 12, 11, 33, 27, 28, 32, 13, 12, 33, 28, 29, 32, 14, 13, 33, 29, 30, 32, 15, 14, 33, 30, 31, 32, 0, 15, 33, 31, 16]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.03, 0, 0), (0.027716385, 0.011480503, 0), (0.021213204, 0.021213204, 0), (0.011480503, 0.027716385, 0), (1.8369702e-18, 0.03, 0), (-0.011480503, 0.027716385, 0), (-0.021213204, 0.021213204, 0), (-0.027716385, 0.011480503, 0), (-0.03, 3.6739405e-18, 0), (-0.027716385, -0.011480503, 0), (-0.021213204, -0.021213204, 0), (-0.011480503, -0.027716385, 0), (-5.5109105e-18, -0.03, 0), (0.011480503, -0.027716385, 0), (0.021213204, -0.021213204, 0), (0.027716385, -0.011480503, 0), (0.03, 0, 0.31502196), (0.027716385, 0.011480503, 0.31502196), (0.021213204, 0.021213204, 0.31502196), (0.011480503, 0.027716385, 0.31502196), (1.8369702e-18, 0.03, 0.31502196), (-0.011480503, 0.027716385, 0.31502196), (-0.021213204, 0.021213204, 0.31502196), (-0.027716385, 0.011480503, 0.31502196), (-0.03, 3.6739405e-18, 0.31502196), (-0.027716385, -0.011480503, 0.31502196), (-0.021213204, -0.021213204, 0.31502196), (-0.011480503, -0.027716385, 0.31502196), (-5.5109105e-18, -0.03, 0.31502196), (0.011480503, -0.027716385, 0.31502196), (0.021213204, -0.021213204, 0.31502196), (0.027716385, -0.011480503, 0.31502196), (0, 0, 0), (0, 0, 0.31502196)]
+                color3f[] primvars:displayColor = [(0.82, 0.48, 0.18)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "rod_4" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "活塞杆 4"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.00034321078345890744
+            point3f physics:centerOfMass = (-7.7123974e-20, -8.6764474e-20, -0.17438716)
+            float3 physics:diagonalInertia = (0.00014516487, 0.009466191, 0.009466191)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.9266691
+            quatf physics:principalAxes = (0, 0.70710677, -3.925231e-17, 0.70710677)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9138346731129284, -0.40608643195333105, 0), (0.9726342502882093, 0.09435076790891307, -0.21232180236916706, 0), (0.2323415915549629, -0.394973572295142, 0.8888269021705638, 0), (-0.22405930235932842, -0.0860083078908721, 0.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 15, 0, 15, 14, 1, 2, 16, 1, 16, 15, 2, 3, 17, 2, 17, 16, 3, 4, 18, 3, 18, 17, 4, 5, 19, 4, 19, 18, 5, 6, 20, 5, 20, 19, 6, 7, 21, 6, 21, 20, 7, 8, 22, 7, 22, 21, 8, 9, 23, 8, 23, 22, 9, 10, 24, 9, 24, 23, 10, 11, 25, 10, 25, 24, 11, 12, 26, 11, 26, 25, 12, 13, 27, 12, 27, 26, 13, 0, 14, 13, 14, 27, 28, 1, 0, 29, 14, 15, 28, 2, 1, 29, 15, 16, 28, 3, 2, 29, 16, 17, 28, 4, 3, 29, 17, 18, 28, 5, 4, 29, 18, 19, 28, 6, 5, 29, 19, 20, 28, 7, 6, 29, 20, 21, 28, 8, 7, 29, 21, 22, 28, 9, 8, 29, 22, 23, 28, 10, 9, 29, 23, 24, 28, 11, 10, 29, 24, 25, 28, 12, 11, 29, 25, 26, 28, 13, 12, 29, 26, 27, 28, 0, 13, 29, 27, 14]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.018, 0, -0.3487743), (0.01621744, 0.007809907, -0.3487743), (0.011222816, 0.014072967, -0.3487743), (0.0040053767, 0.017548703, -0.3487743), (-0.0040053767, 0.017548703, -0.3487743), (-0.011222816, 0.014072967, -0.3487743), (-0.01621744, 0.007809907, -0.3487743), (-0.018, 2.2043642e-18, -0.3487743), (-0.01621744, -0.007809907, -0.3487743), (-0.011222816, -0.014072967, -0.3487743), (-0.0040053767, -0.017548703, -0.3487743), (0.0040053767, -0.017548703, -0.3487743), (0.011222816, -0.014072967, -0.3487743), (0.01621744, -0.007809907, -0.3487743), (0.018, 0, 0), (0.01621744, 0.007809907, 0), (0.011222816, 0.014072967, 0), (0.0040053767, 0.017548703, 0), (-0.0040053767, 0.017548703, 0), (-0.011222816, 0.014072967, 0), (-0.01621744, 0.007809907, 0), (-0.018, 2.2043642e-18, 0), (-0.01621744, -0.007809907, 0), (-0.011222816, -0.014072967, 0), (-0.0040053767, -0.017548703, 0), (0.0040053767, -0.017548703, 0), (0.011222816, -0.014072967, 0), (0.01621744, -0.007809907, 0), (0, 0, -0.3487743), (0, 0, 0)]
+                color3f[] primvars:displayColor = [(0.72, 0.75, 0.8)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "cyl_5" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "缸筒缸体 5"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0009928889402514556
+            point3f physics:centerOfMass = (-1.06637423e-19, -1.6262207e-18, 0.18017666)
+            float3 physics:diagonalInertia = (0.0011757505, 0.029597376, 0.029597376)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 2.6808002
+            quatf physics:principalAxes = (0.70710677, 0, 0.70710677, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.8655466768462672, 0.5008282641788334, 0), (0.8977160820960779, -0.2206521313246714, -0.38133774123203146, 0), (0.4405744385981418, 0.44960158712160186, 0.7770151716097111, 0), (-0.0594450967152878, -0.3753215694261523, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 17, 0, 17, 16, 1, 2, 18, 1, 18, 17, 2, 3, 19, 2, 19, 18, 3, 4, 20, 3, 20, 19, 4, 5, 21, 4, 21, 20, 5, 6, 22, 5, 22, 21, 6, 7, 23, 6, 23, 22, 7, 8, 24, 7, 24, 23, 8, 9, 25, 8, 25, 24, 9, 10, 26, 9, 26, 25, 10, 11, 27, 10, 27, 26, 11, 12, 28, 11, 28, 27, 12, 13, 29, 12, 29, 28, 13, 14, 30, 13, 30, 29, 14, 15, 31, 14, 31, 30, 15, 0, 16, 15, 16, 31, 32, 1, 0, 33, 16, 17, 32, 2, 1, 33, 17, 18, 32, 3, 2, 33, 18, 19, 32, 4, 3, 33, 19, 20, 32, 5, 4, 33, 20, 21, 32, 6, 5, 33, 21, 22, 32, 7, 6, 33, 22, 23, 32, 8, 7, 33, 23, 24, 32, 9, 8, 33, 24, 25, 32, 10, 9, 33, 25, 26, 32, 11, 10, 33, 26, 27, 32, 12, 11, 33, 27, 28, 32, 13, 12, 33, 28, 29, 32, 14, 13, 33, 29, 30, 32, 15, 14, 33, 30, 31, 32, 0, 15, 33, 31, 16]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.03, 0, 0), (0.027716385, 0.011480503, 0), (0.021213204, 0.021213204, 0), (0.011480503, 0.027716385, 0), (1.8369702e-18, 0.03, 0), (-0.011480503, 0.027716385, 0), (-0.021213204, 0.021213204, 0), (-0.027716385, 0.011480503, 0), (-0.03, 3.6739405e-18, 0), (-0.027716385, -0.011480503, 0), (-0.021213204, -0.021213204, 0), (-0.011480503, -0.027716385, 0), (-5.5109105e-18, -0.03, 0), (0.011480503, -0.027716385, 0), (0.021213204, -0.021213204, 0), (0.027716385, -0.011480503, 0), (0.03, 0, 0.36035332), (0.027716385, 0.011480503, 0.36035332), (0.021213204, 0.021213204, 0.36035332), (0.011480503, 0.027716385, 0.36035332), (1.8369702e-18, 0.03, 0.36035332), (-0.011480503, 0.027716385, 0.36035332), (-0.021213204, 0.021213204, 0.36035332), (-0.027716385, 0.011480503, 0.36035332), (-0.03, 3.6739405e-18, 0.36035332), (-0.027716385, -0.011480503, 0.36035332), (-0.021213204, -0.021213204, 0.36035332), (-0.011480503, -0.027716385, 0.36035332), (-5.5109105e-18, -0.03, 0.36035332), (0.011480503, -0.027716385, 0.36035332), (0.021213204, -0.021213204, 0.36035332), (0.027716385, -0.011480503, 0.36035332), (0, 0, 0), (0, 0, 0.36035332)]
+                color3f[] primvars:displayColor = [(0.82, 0.48, 0.18)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "rod_5" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "活塞杆 5"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.000392598493942637
+            point3f physics:centerOfMass = (-3.0339904e-19, -7.9642247e-19, -0.19948131)
+            float3 physics:diagonalInertia = (0.00016605396, 0.014143358, 0.014143358)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 1.0600159
+            quatf physics:principalAxes = (0.70710677, 0, 0.70710677, 7.850462e-17)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.8655466768462672, 0.5008282641788334, 0), (0.8977160820960779, -0.2206521313246714, -0.38133774123203146, 0), (0.4405744385981418, 0.44960158712160186, 0.7770151716097111, 0), (0.22405930235932836, -0.08600830789087219, 0.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 15, 0, 15, 14, 1, 2, 16, 1, 16, 15, 2, 3, 17, 2, 17, 16, 3, 4, 18, 3, 18, 17, 4, 5, 19, 4, 19, 18, 5, 6, 20, 5, 20, 19, 6, 7, 21, 6, 21, 20, 7, 8, 22, 7, 22, 21, 8, 9, 23, 8, 23, 22, 9, 10, 24, 9, 24, 23, 10, 11, 25, 10, 25, 24, 11, 12, 26, 11, 26, 25, 12, 13, 27, 12, 27, 26, 13, 0, 14, 13, 14, 27, 28, 1, 0, 29, 14, 15, 28, 2, 1, 29, 15, 16, 28, 3, 2, 29, 16, 17, 28, 4, 3, 29, 17, 18, 28, 5, 4, 29, 18, 19, 28, 6, 5, 29, 19, 20, 28, 7, 6, 29, 20, 21, 28, 8, 7, 29, 21, 22, 28, 9, 8, 29, 22, 23, 28, 10, 9, 29, 23, 24, 28, 11, 10, 29, 24, 25, 28, 12, 11, 29, 25, 26, 28, 13, 12, 29, 26, 27, 28, 0, 13, 29, 27, 14]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.018, 0, -0.39896262), (0.01621744, 0.007809907, -0.39896262), (0.011222816, 0.014072967, -0.39896262), (0.0040053767, 0.017548703, -0.39896262), (-0.0040053767, 0.017548703, -0.39896262), (-0.011222816, 0.014072967, -0.39896262), (-0.01621744, 0.007809907, -0.39896262), (-0.018, 2.2043642e-18, -0.39896262), (-0.01621744, -0.007809907, -0.39896262), (-0.011222816, -0.014072967, -0.39896262), (-0.0040053767, -0.017548703, -0.39896262), (0.0040053767, -0.017548703, -0.39896262), (0.011222816, -0.014072967, -0.39896262), (0.01621744, -0.007809907, -0.39896262), (0.018, 0, 0), (0.01621744, 0.007809907, 0), (0.011222816, 0.014072967, 0), (0.0040053767, 0.017548703, 0), (-0.0040053767, 0.017548703, 0), (-0.011222816, 0.014072967, 0), (-0.01621744, 0.007809907, 0), (-0.018, 2.2043642e-18, 0), (-0.01621744, -0.007809907, 0), (-0.011222816, -0.014072967, 0), (-0.0040053767, -0.017548703, 0), (0.0040053767, -0.017548703, 0), (0.011222816, -0.014072967, 0), (0.01621744, -0.007809907, 0), (0, 0, -0.39896262), (0, 0, 0)]
+                color3f[] primvars:displayColor = [(0.72, 0.75, 0.8)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "cyl_6" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "缸筒缸体 6"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.0008679865146944643
+            point3f physics:centerOfMass = (3.049561e-19, -2.2871709e-20, 0.15751098)
+            float3 physics:diagonalInertia = (0.0010278446, 0.019894967, 0.019894967)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 2.3435636
+            quatf physics:principalAxes = (3.925231e-17, 0.70710677, 7.850462e-17, 0.70710677)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9124093429347868, 0.4092788669419794, 0), (0.97415366146036, -0.09245051006244338, -0.2061008176901984, 0), (0.22588635165360113, 0.3987005067898768, 0.8888269021705639, 0), (0.05944509671528766, -0.37532156942615236, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 17, 0, 17, 16, 1, 2, 18, 1, 18, 17, 2, 3, 19, 2, 19, 18, 3, 4, 20, 3, 20, 19, 4, 5, 21, 4, 21, 20, 5, 6, 22, 5, 22, 21, 6, 7, 23, 6, 23, 22, 7, 8, 24, 7, 24, 23, 8, 9, 25, 8, 25, 24, 9, 10, 26, 9, 26, 25, 10, 11, 27, 10, 27, 26, 11, 12, 28, 11, 28, 27, 12, 13, 29, 12, 29, 28, 13, 14, 30, 13, 30, 29, 14, 15, 31, 14, 31, 30, 15, 0, 16, 15, 16, 31, 32, 1, 0, 33, 16, 17, 32, 2, 1, 33, 17, 18, 32, 3, 2, 33, 18, 19, 32, 4, 3, 33, 19, 20, 32, 5, 4, 33, 20, 21, 32, 6, 5, 33, 21, 22, 32, 7, 6, 33, 22, 23, 32, 8, 7, 33, 23, 24, 32, 9, 8, 33, 24, 25, 32, 10, 9, 33, 25, 26, 32, 11, 10, 33, 26, 27, 32, 12, 11, 33, 27, 28, 32, 13, 12, 33, 28, 29, 32, 14, 13, 33, 29, 30, 32, 15, 14, 33, 30, 31, 32, 0, 15, 33, 31, 16]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.03, 0, 0), (0.027716385, 0.011480503, 0), (0.021213204, 0.021213204, 0), (0.011480503, 0.027716385, 0), (1.8369702e-18, 0.03, 0), (-0.011480503, 0.027716385, 0), (-0.021213204, 0.021213204, 0), (-0.027716385, 0.011480503, 0), (-0.03, 3.6739405e-18, 0), (-0.027716385, -0.011480503, 0), (-0.021213204, -0.021213204, 0), (-0.011480503, -0.027716385, 0), (-5.5109105e-18, -0.03, 0), (0.011480503, -0.027716385, 0), (0.021213204, -0.021213204, 0), (0.027716385, -0.011480503, 0), (0.03, 0, 0.31502196), (0.027716385, 0.011480503, 0.31502196), (0.021213204, 0.021213204, 0.31502196), (0.011480503, 0.027716385, 0.31502196), (1.8369702e-18, 0.03, 0.31502196), (-0.011480503, 0.027716385, 0.31502196), (-0.021213204, 0.021213204, 0.31502196), (-0.027716385, 0.011480503, 0.31502196), (-0.03, 3.6739405e-18, 0.31502196), (-0.027716385, -0.011480503, 0.31502196), (-0.021213204, -0.021213204, 0.31502196), (-0.011480503, -0.027716385, 0.31502196), (-5.5109105e-18, -0.03, 0.31502196), (0.011480503, -0.027716385, 0.31502196), (0.021213204, -0.021213204, 0.31502196), (0.027716385, -0.011480503, 0.31502196), (0, 0, 0), (0, 0, 0.31502196)]
+                color3f[] primvars:displayColor = [(0.82, 0.48, 0.18)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "rod_6" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "活塞杆 6"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.00034321078345890744
+            point3f physics:centerOfMass = (-1.1568596e-19, -1.2532646e-19, -0.17438716)
+            float3 physics:diagonalInertia = (0.00014516487, 0.009466191, 0.009466191)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 0.9266691
+            quatf physics:principalAxes = (-1.5700924e-16, 0.70710677, 0, 0.70710677)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (0, -0.9124093429347868, 0.4092788669419794, 0), (0.97415366146036, -0.09245051006244338, -0.2061008176901984, 0), (0.22588635165360113, 0.3987005067898768, 0.8888269021705639, 0), (0.18651503074967293, -0.15103689385196106, 0.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 15, 0, 15, 14, 1, 2, 16, 1, 16, 15, 2, 3, 17, 2, 17, 16, 3, 4, 18, 3, 18, 17, 4, 5, 19, 4, 19, 18, 5, 6, 20, 5, 20, 19, 6, 7, 21, 6, 21, 20, 7, 8, 22, 7, 22, 21, 8, 9, 23, 8, 23, 22, 9, 10, 24, 9, 24, 23, 10, 11, 25, 10, 25, 24, 11, 12, 26, 11, 26, 25, 12, 13, 27, 12, 27, 26, 13, 0, 14, 13, 14, 27, 28, 1, 0, 29, 14, 15, 28, 2, 1, 29, 15, 16, 28, 3, 2, 29, 16, 17, 28, 4, 3, 29, 17, 18, 28, 5, 4, 29, 18, 19, 28, 6, 5, 29, 19, 20, 28, 7, 6, 29, 20, 21, 28, 8, 7, 29, 21, 22, 28, 9, 8, 29, 22, 23, 28, 10, 9, 29, 23, 24, 28, 11, 10, 29, 24, 25, 28, 12, 11, 29, 25, 26, 28, 13, 12, 29, 26, 27, 28, 0, 13, 29, 27, 14]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.018, 0, -0.3487743), (0.01621744, 0.007809907, -0.3487743), (0.011222816, 0.014072967, -0.3487743), (0.0040053767, 0.017548703, -0.3487743), (-0.0040053767, 0.017548703, -0.3487743), (-0.011222816, 0.014072967, -0.3487743), (-0.01621744, 0.007809907, -0.3487743), (-0.018, 2.2043642e-18, -0.3487743), (-0.01621744, -0.007809907, -0.3487743), (-0.011222816, -0.014072967, -0.3487743), (-0.0040053767, -0.017548703, -0.3487743), (0.0040053767, -0.017548703, -0.3487743), (0.011222816, -0.014072967, -0.3487743), (0.01621744, -0.007809907, -0.3487743), (0.018, 0, 0), (0.01621744, 0.007809907, 0), (0.011222816, 0.014072967, 0), (0.0040053767, 0.017548703, 0), (-0.0040053767, 0.017548703, 0), (-0.011222816, 0.014072967, 0), (-0.01621744, 0.007809907, 0), (-0.018, 2.2043642e-18, 0), (-0.01621744, -0.007809907, 0), (-0.011222816, -0.014072967, 0), (-0.0040053767, -0.017548703, 0), (0.0040053767, -0.017548703, 0), (0.011222816, -0.014072967, 0), (0.01621744, -0.007809907, 0), (0, 0, -0.3487743), (0, 0, 0)]
+                color3f[] primvars:displayColor = [(0.72, 0.75, 0.8)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "base" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "静平台 · Stewart 底座"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.02350691294492805
+            point3f physics:centerOfMass = (5.7653367e-19, 9.801073e-18, -0.0225)
+            float3 physics:diagonalInertia = (2.6692877, 2.6692877, 5.317155)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 63.468666
+            quatf physics:principalAxes = (1, -1.0796377e-19, 0, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 7, 0, 7, 6, 1, 2, 8, 1, 8, 7, 2, 3, 9, 2, 9, 8, 3, 4, 10, 3, 10, 9, 4, 5, 11, 4, 11, 10, 5, 0, 6, 5, 6, 11, 12, 1, 0, 13, 6, 7, 12, 2, 1, 13, 7, 8, 12, 3, 2, 13, 8, 9, 12, 4, 3, 13, 9, 10, 12, 5, 4, 13, 10, 11, 12, 0, 5, 13, 11, 6]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.4484, 0, -0.045), (0.2242, 0.38832578, -0.045), (-0.2242, 0.38832578, -0.045), (-0.4484, 5.4913163e-17, -0.045), (-0.2242, -0.38832578, -0.045), (0.2242, -0.38832578, -0.045), (0.4484, 0, 0), (0.2242, 0.38832578, 0), (-0.2242, 0.38832578, 0), (-0.4484, 5.4913163e-17, 0), (-0.2242, -0.38832578, 0), (0.2242, -0.38832578, 0), (0, 0, -0.045), (0, 0, 0)]
+                color3f[] primvars:displayColor = [(0.22, 0.25, 0.31)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+
+        def Xform "platform" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+        )
+        {
+            custom float parIK:density = 2700
+            custom string parIK:displayName = "动平台 · Stewart 上平台"
+            custom string parIK:massSource = "mesh_polyhedron"
+            custom string parIK:material = "aluminum"
+            custom double parIK:volumeM3 = 0.008860189924357217
+            point3f physics:centerOfMass = (-1.5295978e-18, 2.2943968e-18, 0)
+            float3 physics:diagonalInertia = (0.3901411, 0.3901411, 0.7725632)
+            bool physics:kinematicEnabled = 0
+            float physics:mass = 23.922512
+            quatf physics:principalAxes = (1, -1.0408341e-17, 0, 0)
+            bool physics:rigidBodyEnabled = 1
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Mesh "mesh" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform bool doubleSided = 1
+                int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+                int[] faceVertexIndices = [0, 1, 7, 0, 7, 6, 1, 2, 8, 1, 8, 7, 2, 3, 9, 2, 9, 8, 3, 4, 10, 3, 10, 9, 4, 5, 11, 4, 11, 10, 5, 0, 6, 5, 6, 11, 12, 1, 0, 13, 6, 7, 12, 2, 1, 13, 7, 8, 12, 3, 2, 13, 8, 9, 12, 4, 3, 13, 9, 10, 12, 5, 4, 13, 10, 11, 12, 0, 5, 13, 11, 6]
+                rel material:binding = </World/Looks/PhysicsMaterial>
+                custom bool parIK:collision = 1
+                uniform token physics:approximation = "convexHull"
+                bool physics:collisionEnabled = 1
+                point3f[] points = [(0.2784, 0, -0.022), (0.1392, 0.24110147, -0.022), (-0.1392, 0.24110147, -0.022), (-0.2784, 3.4094168e-17, -0.022), (-0.1392, -0.24110147, -0.022), (0.1392, -0.24110147, -0.022), (0.2784, 0, 0.022), (0.1392, 0.24110147, 0.022), (-0.1392, 0.24110147, 0.022), (-0.2784, 3.4094168e-17, 0.022), (-0.1392, -0.24110147, 0.022), (0.1392, -0.24110147, 0.022), (0, 0, -0.022), (0, 0, 0.022)]
+                color3f[] primvars:displayColor = [(0.24, 0.47, 0.85)] (
+                    interpolation = "constant"
+                )
+                uniform token subdivisionScheme = "none"
+            }
+        }
+    }
+
+    def Scope "Joints"
+    {
+        def PhysicsSphericalJoint "S_b1"
+        {
+            custom string parIK:displayName = "基座球铰 S1"
+            rel physics:body0 = </World/Bodies/base>
+            rel physics:body1 = </World/Bodies/cyl_1>
+            point3f physics:localPos0 = (0.35476056, 0.13617982, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.688762, 0.16002151, -0.29306233, -0.64351726)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsPrismaticJoint "P_1" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 100
+            float drive:linear:physics:maxForce = 500
+            float drive:linear:physics:stiffness = 2000
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            custom string parIK:displayName = "驱动缸 P1"
+            custom string parIK:driveInstance = "linear"
+            custom bool parIK:isDriver = 1
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/cyl_1>
+            rel physics:body1 = </World/Bodies/rod_1>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (-2.7755576e-17, 0, -0.64348805)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -0.1
+            float physics:upperLimit = 0.25
+        }
+
+        def PhysicsSphericalJoint "S_p1"
+        {
+            custom string parIK:displayName = "平台球铰 U1"
+            rel physics:body0 = </World/Bodies/rod_1>
+            rel physics:body1 = </World/Bodies/platform>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (-0.037544273, 0.2370452, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (0.688762, 0.16002151, -0.29306233, -0.64351726)
+        }
+
+        def PhysicsSphericalJoint "S_b2"
+        {
+            custom string parIK:displayName = "基座球铰 S2"
+            rel physics:body0 = </World/Bodies/base>
+            rel physics:body1 = </World/Bodies/cyl_2>
+            point3f physics:localPos0 = (0.29531547, 0.23914175, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (-0.6868234, -0.16814761, 0.16526625, 0.6875224)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsPrismaticJoint "P_2" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 100
+            float drive:linear:physics:maxForce = 500
+            float drive:linear:physics:stiffness = 2000
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            custom string parIK:displayName = "驱动缸 P2"
+            custom string parIK:driveInstance = "linear"
+            custom bool parIK:isDriver = 1
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/cyl_2>
+            rel physics:body1 = </World/Bodies/rod_2>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 5.551115e-17, -0.5625392)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -0.1
+            float physics:upperLimit = 0.25
+        }
+
+        def PhysicsSphericalJoint "S_p2"
+        {
+            custom string parIK:displayName = "平台球铰 U2"
+            rel physics:body0 = </World/Bodies/rod_2>
+            rel physics:body1 = </World/Bodies/platform>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0.037544273, 0.2370452, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (-0.6868234, -0.16814761, 0.16526625, 0.6875224)
+        }
+
+        def PhysicsSphericalJoint "S_b3"
+        {
+            custom string parIK:displayName = "基座球铰 S3"
+            rel physics:body0 = </World/Bodies/base>
+            rel physics:body1 = </World/Bodies/cyl_3>
+            point3f physics:localPos0 = (-0.29531547, 0.23914175, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.68575394, 0.17245735, 0.2859211, -0.64672184)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsPrismaticJoint "P_3" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 100
+            float drive:linear:physics:maxForce = 500
+            float drive:linear:physics:stiffness = 2000
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            custom string parIK:displayName = "驱动缸 P3"
+            custom string parIK:driveInstance = "linear"
+            custom bool parIK:isDriver = 1
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/cyl_3>
+            rel physics:body1 = </World/Bodies/rod_3>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, -0.64348805)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -0.1
+            float physics:upperLimit = 0.25
+        }
+
+        def PhysicsSphericalJoint "S_p3"
+        {
+            custom string parIK:displayName = "平台球铰 U3"
+            rel physics:body0 = </World/Bodies/rod_3>
+            rel physics:body1 = </World/Bodies/platform>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (-0.18651503, -0.15103689, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (0.68575394, 0.17245735, 0.2859211, -0.64672184)
+        }
+
+        def PhysicsSphericalJoint "S_b4"
+        {
+            custom string parIK:displayName = "基座球铰 S4"
+            rel physics:body0 = </World/Bodies/base>
+            rel physics:body1 = </World/Bodies/cyl_4>
+            point3f physics:localPos0 = (-0.35476056, 0.13617982, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.7041267, 0.064850464, 0.2266737, -0.66979027)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsPrismaticJoint "P_4" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 100
+            float drive:linear:physics:maxForce = 500
+            float drive:linear:physics:stiffness = 2000
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            custom string parIK:displayName = "驱动缸 P4"
+            custom string parIK:driveInstance = "linear"
+            custom bool parIK:isDriver = 1
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/cyl_4>
+            rel physics:body1 = </World/Bodies/rod_4>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (-2.7755576e-17, 0, -0.5625392)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -0.1
+            float physics:upperLimit = 0.25
+        }
+
+        def PhysicsSphericalJoint "S_p4"
+        {
+            custom string parIK:displayName = "平台球铰 U4"
+            rel physics:body0 = </World/Bodies/rod_4>
+            rel physics:body1 = </World/Bodies/platform>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (-0.2240593, -0.08600831, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (0.7041267, 0.064850464, 0.2266737, -0.66979027)
+        }
+
+        def PhysicsSphericalJoint "S_b5"
+        {
+            custom string parIK:displayName = "基座球铰 S5"
+            rel physics:body0 = </World/Bodies/base>
+            rel physics:body1 = </World/Bodies/cyl_5>
+            point3f physics:localPos0 = (-0.059445098, -0.37532157, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (-0.6237714, 0.3330304, 0.024149, 0.7066943)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsPrismaticJoint "P_5" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 100
+            float drive:linear:physics:maxForce = 500
+            float drive:linear:physics:stiffness = 2000
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            custom string parIK:displayName = "驱动缸 P5"
+            custom string parIK:driveInstance = "linear"
+            custom bool parIK:isDriver = 1
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/cyl_5>
+            rel physics:body1 = </World/Bodies/rod_5>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 2.7755576e-17, -0.64348805)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -0.1
+            float physics:upperLimit = 0.25
+        }
+
+        def PhysicsSphericalJoint "S_p5"
+        {
+            custom string parIK:displayName = "平台球铰 U5"
+            rel physics:body0 = </World/Bodies/rod_5>
+            rel physics:body1 = </World/Bodies/platform>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0.2240593, -0.08600831, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (-0.6237714, 0.3330304, 0.024149, 0.7066943)
+        }
+
+        def PhysicsSphericalJoint "S_b6"
+        {
+            custom string parIK:displayName = "基座球铰 S6"
+            rel physics:body0 = </World/Bodies/base>
+            rel physics:body1 = </World/Bodies/cyl_6>
+            point3f physics:localPos0 = (0.059445098, -0.37532157, 0)
+            point3f physics:localPos1 = (0, 1.3877788e-17, 0)
+            quatf physics:localRot0 = (-0.67014486, 0.22562337, 0.068415254, 0.7037893)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsPrismaticJoint "P_6" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 100
+            float drive:linear:physics:maxForce = 500
+            float drive:linear:physics:stiffness = 2000
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            custom string parIK:displayName = "驱动缸 P6"
+            custom string parIK:driveInstance = "linear"
+            custom bool parIK:isDriver = 1
+            uniform token physics:axis = "Z"
+            rel physics:body0 = </World/Bodies/cyl_6>
+            rel physics:body1 = </World/Bodies/rod_6>
+            point3f physics:localPos0 = (0, 1.3877788e-17, 0)
+            point3f physics:localPos1 = (5.551115e-17, -1.3877788e-17, -0.5625392)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+            float physics:lowerLimit = -0.1
+            float physics:upperLimit = 0.25
+        }
+
+        def PhysicsSphericalJoint "S_p6"
+        {
+            custom string parIK:displayName = "平台球铰 U6"
+            rel physics:body0 = </World/Bodies/rod_6>
+            rel physics:body1 = </World/Bodies/platform>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0.18651503, -0.15103689, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (-0.67014486, 0.22562337, 0.068415254, 0.7037893)
+        }
+
+        def PhysicsFixedJoint "WorldFix_base"
+        {
+            custom bool parIK:autoWorldAnchor = 1
+            custom string parIK:displayName = "世界锚定 · 静平台固定副"
+            rel physics:body1 = </World/Bodies/base>
+            point3f physics:localPos0 = (0, 0, 0)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+    }
+}
+

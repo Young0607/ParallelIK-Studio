@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+<!-- 平面五杆闭环（2-DOF）URDF 示例：5 个转动副 + 1 个固定平台，含本平台扩展支持的闭环关节 -->
+<robot name="planar_fivebar_urdf">
+  <material name="base_mat"><color rgba="0.35 0.45 0.60 1.0"/></material>
+  <material name="link_mat"><color rgba="0.30 0.72 0.90 1.0"/></material>
+  <material name="plat_mat"><color rgba="0.98 0.62 0.25 1.0"/></material>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.14 0.03 0.012"/></geometry>
+      <material name="base_mat"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="1.4e-4" ixy="0" ixz="0" iyy="1.6e-4" iyz="0" izz="1.7e-4"/>
+    </inertial>
+  </link>
+
+  <link name="l1">
+    <visual>
+      <origin xyz="0.0147917 0.0317208 0" rpy="0 0 1.1345"/>
+      <geometry><box size="0.070 0.008 0.008"/></geometry>
+      <material name="link_mat"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.0147917 0.0317208 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="5.3e-7" ixy="0" ixz="0" iyy="5.3e-7" iyz="0" izz="2.04e-5"/>
+    </inertial>
+  </link>
+
+  <link name="l2">
+    <visual>
+      <origin xyz="0.0221148 0.0391911 0" rpy="0 0 1.0571"/>
+      <geometry><box size="0.090 0.008 0.008"/></geometry>
+      <material name="link_mat"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.0221148 0.0391911 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="5.3e-7" ixy="0" ixz="0" iyy="5.3e-7" iyz="0" izz="3.38e-5"/>
+    </inertial>
+  </link>
+
+  <link name="l3">
+    <visual>
+      <origin xyz="0.0093586 -0.0414568 0" rpy="0 0 -1.3488"/>
+      <geometry><box size="0.085 0.008 0.008"/></geometry>
+      <material name="link_mat"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.0093586 -0.0414568 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="5.3e-7" ixy="0" ixz="0" iyy="5.3e-7" iyz="0" izz="3.01e-5"/>
+    </inertial>
+  </link>
+
+  <link name="l4">
+    <visual>
+      <origin xyz="0.0137351 -0.029455 0" rpy="0 0 -1.1345"/>
+      <geometry><box size="0.065 0.008 0.008"/></geometry>
+      <material name="link_mat"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.0137351 -0.029455 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="5.3e-7" ixy="0" ixz="0" iyy="5.3e-7" iyz="0" izz="1.76e-5"/>
+    </inertial>
+  </link>
+
+  <link name="platform">
+    <visual>
+      <origin xyz="0 0 0.008" rpy="0 0 0"/>
+      <geometry><box size="0.026 0.014 0.014"/></geometry>
+      <material name="plat_mat"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.08"/>
+      <inertia ixx="2.6e-6" ixy="0" ixz="0" iyy="4.6e-6" iyz="0" izz="5.0e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="R_base_l1" type="revolute">
+    <parent link="base_link"/><child link="l1"/>
+    <origin xyz="-0.06 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.6" upper="2.6" effort="30" velocity="10"/>
+  </joint>
+  <joint name="R_l1_l2" type="revolute">
+    <parent link="l1"/><child link="l2"/>
+    <origin xyz="0.0295833 0.0634415 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8" upper="2.8" effort="30" velocity="10"/>
+  </joint>
+  <joint name="R_l2_l3" type="revolute">
+    <parent link="l2"/><child link="l3"/>
+    <origin xyz="0.0442295 0.0783821 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8" upper="2.8" effort="30" velocity="10"/>
+  </joint>
+  <joint name="R_l3_l4" type="revolute">
+    <parent link="l3"/><child link="l4"/>
+    <origin xyz="0.0187171 -0.0829136 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8" upper="2.8" effort="30" velocity="10"/>
+  </joint>
+  <!-- 闭环关节：child l4 已有父关节 R_l3_l4，本平台按闭环约束处理 -->
+  <joint name="R_base_l4" type="revolute">
+    <parent link="base_link"/><child link="l4"/>
+    <origin xyz="0.06 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.6" upper="2.6" effort="30" velocity="10"/>
+  </joint>
+  <joint name="F_l2_platform" type="fixed">
+    <parent link="l2"/><child link="platform"/>
+    <origin xyz="0.0442295 0.0783821 0" rpy="0 0 0"/>
+  </joint>
+</robot>
