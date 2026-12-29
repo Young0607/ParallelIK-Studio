@@ -3,7 +3,7 @@
   "channel": "beta",
   "cadence_days": 14,
   "next_release_date": "",
-  "updated_at": "2026-12-30T01:42:03+08:00",
+  "updated_at": "2026-12-30T01:54:03+08:00",
   "release": {
     "version": "2.7.0-beta.22",
     "date": "2026-12-30",
@@ -17,8 +17,8 @@
       "https://gh-proxy.com/https://github.com/Young0607/ParallelIK-Studio/releases/download/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64.zip",
       "https://ghproxy.net/https://github.com/Young0607/ParallelIK-Studio/releases/download/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64.zip"
     ],
-    "sha256": "4e8fb4de32b3b23b6402a2c5be29175f78b4ca7be1fc80904ce1d6f104ee448b",
-    "size": 111443524,
+    "sha256": "34a66a440a5b1f8916ff4efb6308e6f62a9512248288e07f0d8506d855a1cd02",
+    "size": 111443985,
     "patch_file": "v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
     "patch_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Young0607/ParallelIK-Studio/feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
     "patch_url_fallback": "https://gcore.jsdelivr.net/gh/Young0607/ParallelIK-Studio@feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
@@ -31,8 +31,8 @@
       "https://cdn.jsdelivr.net/gh/Young0607/ParallelIK-Studio@feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
       "https://raw.githubusercontent.com/Young0607/ParallelIK-Studio/feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip"
     ],
-    "patch_sha256": "fe5c94de4fb04e60dc9fbc77e6514d89cd88a61d56508f84ac7567773cc1df3f",
-    "patch_size": 2070266
+    "patch_sha256": "815e02f549b3ef5760cbc5ae47ca46b019681f0528464c75c0964463e4c0440e",
+    "patch_size": 2070285
   },
   "releases": [
     {
@@ -48,8 +48,8 @@
         "https://gh-proxy.com/https://github.com/Young0607/ParallelIK-Studio/releases/download/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64.zip",
         "https://ghproxy.net/https://github.com/Young0607/ParallelIK-Studio/releases/download/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64.zip"
       ],
-      "sha256": "4e8fb4de32b3b23b6402a2c5be29175f78b4ca7be1fc80904ce1d6f104ee448b",
-      "size": 111443524,
+      "sha256": "34a66a440a5b1f8916ff4efb6308e6f62a9512248288e07f0d8506d855a1cd02",
+      "size": 111443985,
       "patch_file": "v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
       "patch_url": "https://gh-proxy.com/https://raw.githubusercontent.com/Young0607/ParallelIK-Studio/feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
       "patch_url_fallback": "https://gcore.jsdelivr.net/gh/Young0607/ParallelIK-Studio@feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
@@ -62,8 +62,8 @@
         "https://cdn.jsdelivr.net/gh/Young0607/ParallelIK-Studio@feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip",
         "https://raw.githubusercontent.com/Young0607/ParallelIK-Studio/feed/v2.7.0-beta.22/ParallelIK-Studio-Beta-v2.7.0-beta.22-win-x64-patch.zip"
       ],
-      "patch_sha256": "fe5c94de4fb04e60dc9fbc77e6514d89cd88a61d56508f84ac7567773cc1df3f",
-      "patch_size": 2070266
+      "patch_sha256": "815e02f549b3ef5760cbc5ae47ca46b019681f0528464c75c0964463e4c0440e",
+      "patch_size": 2070285
     }
   ]
 }
